@@ -1,0 +1,382 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1101 /* TalkingHelloKittyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1001 /* TalkingHelloKittyApp.swift */; };
+		1102 /* GameState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1002 /* GameState.swift */; };
+		1103 /* InventoryItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1003 /* InventoryItem.swift */; };
+		1104 /* AudioEngineManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1004 /* AudioEngineManager.swift */; };
+		1105 /* SoundEffectsSynthesizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1005 /* SoundEffectsSynthesizer.swift */; };
+		1106 /* HapticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1006 /* HapticsManager.swift */; };
+		1107 /* ParticleEmitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1007 /* ParticleEmitter.swift */; };
+		1108 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1008 /* ContentView.swift */; };
+		1109 /* Kitty3DStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1009 /* Kitty3DStageView.swift */; };
+		1110 /* KitchenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1010 /* KitchenView.swift */; };
+		1111 /* BathView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1011 /* BathView.swift */; };
+		1112 /* ClosetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1012 /* ClosetView.swift */; };
+		1113 /* LuckyWheelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1013 /* LuckyWheelView.swift */; };
+		1114 /* MiniGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1014 /* MiniGameView.swift */; };
+		1115 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1015 /* Assets.xcassets */; };
+		1116 /* Horse3DSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1017 /* Horse3DSceneView.swift */; };
+		1117 /* CustomCharacter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1018 /* CustomCharacter.swift */; };
+		1118 /* ImageProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1019 /* ImageProcessor.swift */; };
+		1119 /* CharacterCreatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1020 /* CharacterCreatorView.swift */; };
+		1120 /* CharacterSwitcherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1021 /* CharacterSwitcherView.swift */; };
+		1121 /* CartoonEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1022 /* CartoonEngine.swift */; };
+		1122 /* AvatarFeatureExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1023 /* AvatarFeatureExtractor.swift */; };
+		1123 /* Roblox3DSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1024 /* Roblox3DSceneView.swift */; };
+		1124 /* CameraPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1025 /* CameraPickerView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1000 /* TalkingHelloKitty.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TalkingHelloKitty.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1001 /* TalkingHelloKittyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TalkingHelloKittyApp.swift; sourceTree = "<group>"; };
+		1002 /* GameState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameState.swift; sourceTree = "<group>"; };
+		1003 /* InventoryItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InventoryItem.swift; sourceTree = "<group>"; };
+		1004 /* AudioEngineManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEngineManager.swift; sourceTree = "<group>"; };
+		1005 /* SoundEffectsSynthesizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundEffectsSynthesizer.swift; sourceTree = "<group>"; };
+		1006 /* HapticsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticsManager.swift; sourceTree = "<group>"; };
+		1007 /* ParticleEmitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParticleEmitter.swift; sourceTree = "<group>"; };
+		1008 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		1009 /* Kitty3DStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Kitty3DStageView.swift; sourceTree = "<group>"; };
+		1010 /* KitchenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenView.swift; sourceTree = "<group>"; };
+		1011 /* BathView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BathView.swift; sourceTree = "<group>"; };
+		1012 /* ClosetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClosetView.swift; sourceTree = "<group>"; };
+		1013 /* LuckyWheelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuckyWheelView.swift; sourceTree = "<group>"; };
+		1014 /* MiniGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniGameView.swift; sourceTree = "<group>"; };
+		1015 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1016 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1017 /* Horse3DSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Horse3DSceneView.swift; sourceTree = "<group>"; };
+		1018 /* CustomCharacter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomCharacter.swift; sourceTree = "<group>"; };
+		1019 /* ImageProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageProcessor.swift; sourceTree = "<group>"; };
+		1020 /* CharacterCreatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterCreatorView.swift; sourceTree = "<group>"; };
+		1021 /* CharacterSwitcherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterSwitcherView.swift; sourceTree = "<group>"; };
+		1022 /* CartoonEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartoonEngine.swift; sourceTree = "<group>"; };
+		1023 /* AvatarFeatureExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarFeatureExtractor.swift; sourceTree = "<group>"; };
+		1024 /* Roblox3DSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Roblox3DSceneView.swift; sourceTree = "<group>"; };
+		1025 /* CameraPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPickerView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3001 = {
+			isa = PBXGroup;
+			children = (
+				3002 /* TalkingHelloKitty */,
+				3003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3002 /* TalkingHelloKitty */ = {
+			isa = PBXGroup;
+			children = (
+				1001 /* TalkingHelloKittyApp.swift */,
+				1016 /* Info.plist */,
+				1015 /* Assets.xcassets */,
+				3004 /* Models */,
+				3005 /* Audio */,
+				3008 /* AI */,
+				3006 /* Views */,
+				3007 /* Helpers */,
+			);
+			path = TalkingHelloKitty;
+			sourceTree = "<group>";
+		};
+		3003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1000 /* TalkingHelloKitty.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3004 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				1002 /* GameState.swift */,
+				1003 /* InventoryItem.swift */,
+				1018 /* CustomCharacter.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		3005 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				1004 /* AudioEngineManager.swift */,
+				1005 /* SoundEffectsSynthesizer.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		3006 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				1008 /* ContentView.swift */,
+				1009 /* Kitty3DStageView.swift */,
+				1017 /* Horse3DSceneView.swift */,
+				1024 /* Roblox3DSceneView.swift */,
+				1020 /* CharacterCreatorView.swift */,
+				1021 /* CharacterSwitcherView.swift */,
+				1010 /* KitchenView.swift */,
+				1011 /* BathView.swift */,
+				1012 /* ClosetView.swift */,
+				1013 /* LuckyWheelView.swift */,
+				1014 /* MiniGameView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		3007 /* Helpers */ = {
+			isa = PBXGroup;
+			children = (
+				1006 /* HapticsManager.swift */,
+				1007 /* ParticleEmitter.swift */,
+				1025 /* CameraPickerView.swift */,
+			);
+			path = Helpers;
+			sourceTree = "<group>";
+		};
+		3008 /* AI */ = {
+			isa = PBXGroup;
+			children = (
+				1019 /* ImageProcessor.swift */,
+				1022 /* CartoonEngine.swift */,
+				1023 /* AvatarFeatureExtractor.swift */,
+			);
+			path = AI;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4001 /* TalkingHelloKitty */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5001 /* Build configuration list for PBXNativeTarget "TalkingHelloKitty" */;
+			buildPhases = (
+				2002 /* Sources */,
+				2001 /* Frameworks */,
+				2003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TalkingHelloKitty;
+			productName = TalkingHelloKitty;
+			productReference = 1000 /* TalkingHelloKitty.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5000 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					4001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 5002 /* Build configuration list for PBXProject "TalkingHelloKitty" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 3001;
+			productRefGroup = 3003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4001 /* TalkingHelloKitty */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		2003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1115 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1101 /* TalkingHelloKittyApp.swift in Sources */,
+				1102 /* GameState.swift in Sources */,
+				1103 /* InventoryItem.swift in Sources */,
+				1104 /* AudioEngineManager.swift in Sources */,
+				1105 /* SoundEffectsSynthesizer.swift in Sources */,
+				1106 /* HapticsManager.swift in Sources */,
+				1107 /* ParticleEmitter.swift in Sources */,
+				1108 /* ContentView.swift in Sources */,
+				1109 /* Kitty3DStageView.swift in Sources */,
+				1116 /* Horse3DSceneView.swift in Sources */,
+				1117 /* CustomCharacter.swift in Sources */,
+				1118 /* ImageProcessor.swift in Sources */,
+				1119 /* CharacterCreatorView.swift in Sources */,
+				1120 /* CharacterSwitcherView.swift in Sources */,
+				1121 /* CartoonEngine.swift in Sources */,
+				1122 /* AvatarFeatureExtractor.swift in Sources */,
+				1123 /* Roblox3DSceneView.swift in Sources */,
+				1124 /* CameraPickerView.swift in Sources */,
+				1110 /* KitchenView.swift in Sources */,
+				1111 /* BathView.swift in Sources */,
+				1112 /* ClosetView.swift in Sources */,
+				1113 /* LuckyWheelView.swift in Sources */,
+				1114 /* MiniGameView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		6001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = R2XLS4LMF3;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDEFINED_VARIABLES = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TalkingHelloKitty/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mehmetkarabulut.FiguMe;
+				PRODUCT_NAME = "FiguMe";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = R2XLS4LMF3;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_OPTIMIZATION_LEVEL = s;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDEFINED_VARIABLES = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TalkingHelloKitty/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mehmetkarabulut.FiguMe;
+				PRODUCT_NAME = "FiguMe";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		6004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5001 /* Build configuration list for PBXNativeTarget "TalkingHelloKitty" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6001 /* Debug */,
+				6002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5002 /* Build configuration list for PBXProject "TalkingHelloKitty" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6003 /* Debug */,
+				6004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5000 /* Project object */;
+}
