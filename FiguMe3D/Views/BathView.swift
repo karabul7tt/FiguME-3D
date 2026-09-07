@@ -15,7 +15,7 @@ struct BathView: View {
                 .frame(width: 40, height: 5)
                 .padding(.top, 10)
             
-            Text("🛁 Hello Kitty'yi Yıka")
+            Text("🛁 FiguMe 3D'yi Yıka")
                 .font(.system(size: 18, weight: .bold, design: .rounded))
                 .foregroundColor(Color(red: 0.1, green: 0.5, blue: 0.85))
             

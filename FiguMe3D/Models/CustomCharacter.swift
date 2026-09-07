@@ -86,7 +86,7 @@ class CharacterManager: ObservableObject {
             name: "Havuzlu At (3D)",
             imageFileName: nil,
             isBuiltIn: true,
-            builtInAsset: "HelloKitty",
+            builtInAsset: "FiguMe",
             style: .pixarFigurine,
             traits: .defaultHorseTraits,
             createdDate: Date()
@@ -152,13 +152,13 @@ class CharacterManager: ObservableObject {
     @MainActor
     private func saveCharactersList() {
         if let data = try? JSONEncoder().encode(characters) {
-            UserDefaults.standard.set(data, forKey: "TalkingKitty_CustomCharacters")
+            UserDefaults.standard.set(data, forKey: "FiguMe_CustomCharacters")
         }
     }
     
     @MainActor
     private func loadSavedCharacters() {
-        if let data = UserDefaults.standard.data(forKey: "TalkingKitty_CustomCharacters"),
+        if let data = UserDefaults.standard.data(forKey: "FiguMe_CustomCharacters"),
            let list = try? JSONDecoder().decode([CustomCharacter].self, from: data) {
             self.characters = list
             if let first = list.first {

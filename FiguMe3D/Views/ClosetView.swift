@@ -193,11 +193,11 @@ struct ClosetView: View {
     
     private func saveUnlockedState() {
         let unlockedIds = items.filter { $0.isUnlocked }.map { $0.id }
-        UserDefaults.standard.set(unlockedIds, forKey: "TalkingKitty_UnlockedWardrobe")
+        UserDefaults.standard.set(unlockedIds, forKey: "FiguMe_UnlockedWardrobe")
     }
     
     private func loadUnlockedState() {
-        if let unlockedIds = UserDefaults.standard.stringArray(forKey: "TalkingKitty_UnlockedWardrobe") {
+        if let unlockedIds = UserDefaults.standard.stringArray(forKey: "FiguMe_UnlockedWardrobe") {
             for i in 0..<items.count {
                 if unlockedIds.contains(items[i].id) {
                     items[i].isUnlocked = true

@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct Kitty3DStageView: View {
+struct FiguMe3DStageView: View {
     @ObservedObject var gameState: GameState
     @ObservedObject var audioEngine: AudioEngineManager
     @ObservedObject var particleSystem: ParticleSystem
@@ -326,7 +326,7 @@ struct Kitty3DStageView: View {
                                     .onEnded { val in
                                         isDraggingFood = false
                                         if val.translation.height < -70 && abs(val.translation.width) < 100 {
-                                            feedFoodToKitty(food: food, geo: geo)
+                                            feedFoodToFiguMe(food: food, geo: geo)
                                         } else {
                                             withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) {
                                                 foodDragOffset = .zero
@@ -379,7 +379,7 @@ struct Kitty3DStageView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     
-    private func feedFoodToKitty(food: FoodItem, geo: GeometryProxy) {
+    private func feedFoodToFiguMe(food: FoodItem, geo: GeometryProxy) {
         withAnimation(.easeIn(duration: 0.15)) {
             foodScale = 0.0
         }

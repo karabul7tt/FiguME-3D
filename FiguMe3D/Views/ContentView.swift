@@ -16,7 +16,7 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             // 1. Odaya Özel Sahne (Salon, Mutfak Masası, Banyo Küveti, Yatak Odası)
-            Kitty3DStageView(
+            FiguMe3DStageView(
                 gameState: gameState,
                 audioEngine: audioEngine,
                 particleSystem: particleSystem

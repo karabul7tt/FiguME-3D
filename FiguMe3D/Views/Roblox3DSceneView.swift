@@ -771,7 +771,9 @@ struct Roblox3DSceneView: UIViewRepresentable {
             
             let group = SCNAction.group([SCNAction.sequence([jumpUp, jumpDown]), spin])
             char.runAction(group) { [weak self] in
-                self?.isSpinning = false
+                Task { @MainActor in
+                    self?.isSpinning = false
+                }
             }
         }
         

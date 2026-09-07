@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1101 /* TalkingHelloKittyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1001 /* TalkingHelloKittyApp.swift */; };
+		1101 /* FiguMe3DApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1001 /* FiguMe3DApp.swift */; };
 		1102 /* GameState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1002 /* GameState.swift */; };
 		1103 /* InventoryItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1003 /* InventoryItem.swift */; };
 		1104 /* AudioEngineManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1004 /* AudioEngineManager.swift */; };
@@ -15,7 +15,7 @@
 		1106 /* HapticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1006 /* HapticsManager.swift */; };
 		1107 /* ParticleEmitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1007 /* ParticleEmitter.swift */; };
 		1108 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1008 /* ContentView.swift */; };
-		1109 /* Kitty3DStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1009 /* Kitty3DStageView.swift */; };
+		1109 /* FiguMe3DStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1009 /* FiguMe3DStageView.swift */; };
 		1110 /* KitchenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1010 /* KitchenView.swift */; };
 		1111 /* BathView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1011 /* BathView.swift */; };
 		1112 /* ClosetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1012 /* ClosetView.swift */; };
@@ -34,8 +34,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		1000 /* TalkingHelloKitty.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TalkingHelloKitty.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		1001 /* TalkingHelloKittyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TalkingHelloKittyApp.swift; sourceTree = "<group>"; };
+		1000 /* FiguMe3D.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FiguMe3D.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1001 /* FiguMe3DApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiguMe3DApp.swift; sourceTree = "<group>"; };
 		1002 /* GameState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameState.swift; sourceTree = "<group>"; };
 		1003 /* InventoryItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InventoryItem.swift; sourceTree = "<group>"; };
 		1004 /* AudioEngineManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEngineManager.swift; sourceTree = "<group>"; };
@@ -43,7 +43,7 @@
 		1006 /* HapticsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticsManager.swift; sourceTree = "<group>"; };
 		1007 /* ParticleEmitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParticleEmitter.swift; sourceTree = "<group>"; };
 		1008 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		1009 /* Kitty3DStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Kitty3DStageView.swift; sourceTree = "<group>"; };
+		1009 /* FiguMe3DStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiguMe3DStageView.swift; sourceTree = "<group>"; };
 		1010 /* KitchenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenView.swift; sourceTree = "<group>"; };
 		1011 /* BathView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BathView.swift; sourceTree = "<group>"; };
 		1012 /* ClosetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClosetView.swift; sourceTree = "<group>"; };
@@ -76,15 +76,15 @@
 		3001 = {
 			isa = PBXGroup;
 			children = (
-				3002 /* TalkingHelloKitty */,
+				3002 /* FiguMe3D */,
 				3003 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		3002 /* TalkingHelloKitty */ = {
+		3002 /* FiguMe3D */ = {
 			isa = PBXGroup;
 			children = (
-				1001 /* TalkingHelloKittyApp.swift */,
+				1001 /* FiguMe3DApp.swift */,
 				1016 /* Info.plist */,
 				1015 /* Assets.xcassets */,
 				3004 /* Models */,
@@ -93,13 +93,13 @@
 				3006 /* Views */,
 				3007 /* Helpers */,
 			);
-			path = TalkingHelloKitty;
+			path = FiguMe3D;
 			sourceTree = "<group>";
 		};
 		3003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				1000 /* TalkingHelloKitty.app */,
+				1000 /* FiguMe3D.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -127,7 +127,7 @@
 			isa = PBXGroup;
 			children = (
 				1008 /* ContentView.swift */,
-				1009 /* Kitty3DStageView.swift */,
+				1009 /* FiguMe3DStageView.swift */,
 				1017 /* Horse3DSceneView.swift */,
 				1024 /* Roblox3DSceneView.swift */,
 				1020 /* CharacterCreatorView.swift */,
@@ -164,9 +164,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		4001 /* TalkingHelloKitty */ = {
+		4001 /* FiguMe3D */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 5001 /* Build configuration list for PBXNativeTarget "TalkingHelloKitty" */;
+			buildConfigurationList = 5001 /* Build configuration list for PBXNativeTarget "FiguMe3D" */;
 			buildPhases = (
 				2002 /* Sources */,
 				2001 /* Frameworks */,
@@ -176,9 +176,9 @@
 			);
 			dependencies = (
 			);
-			name = TalkingHelloKitty;
-			productName = TalkingHelloKitty;
-			productReference = 1000 /* TalkingHelloKitty.app */;
+			name = FiguMe3D;
+			productName = FiguMe3D;
+			productReference = 1000 /* FiguMe3D.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -196,7 +196,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 5002 /* Build configuration list for PBXProject "TalkingHelloKitty" */;
+			buildConfigurationList = 5002 /* Build configuration list for PBXProject "FiguMe3D" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -209,7 +209,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				4001 /* TalkingHelloKitty */,
+				4001 /* FiguMe3D */,
 			);
 		};
 /* End PBXProject section */
@@ -230,7 +230,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1101 /* TalkingHelloKittyApp.swift in Sources */,
+				1101 /* FiguMe3DApp.swift in Sources */,
 				1102 /* GameState.swift in Sources */,
 				1103 /* InventoryItem.swift in Sources */,
 				1104 /* AudioEngineManager.swift in Sources */,
@@ -238,7 +238,7 @@
 				1106 /* HapticsManager.swift in Sources */,
 				1107 /* ParticleEmitter.swift in Sources */,
 				1108 /* ContentView.swift in Sources */,
-				1109 /* Kitty3DStageView.swift in Sources */,
+				1109 /* FiguMe3DStageView.swift in Sources */,
 				1116 /* Horse3DSceneView.swift in Sources */,
 				1117 /* CustomCharacter.swift in Sources */,
 				1118 /* ImageProcessor.swift in Sources */,
@@ -286,7 +286,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = TalkingHelloKitty/Info.plist;
+				INFOPLIST_FILE = FiguMe3D/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				ONLY_ACTIVE_ARCH = YES;
@@ -322,7 +322,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = TalkingHelloKitty/Info.plist;
+				INFOPLIST_FILE = FiguMe3D/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mehmetkarabulut.FiguMe;
@@ -358,7 +358,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		5001 /* Build configuration list for PBXNativeTarget "TalkingHelloKitty" */ = {
+		5001 /* Build configuration list for PBXNativeTarget "FiguMe3D" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				6001 /* Debug */,
@@ -367,7 +367,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		5002 /* Build configuration list for PBXProject "TalkingHelloKitty" */ = {
+		5002 /* Build configuration list for PBXProject "FiguMe3D" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				6003 /* Debug */,

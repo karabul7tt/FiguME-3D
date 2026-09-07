@@ -21,7 +21,7 @@ class AudioEngineManager: NSObject, ObservableObject, AVAudioRecorderDelegate, A
     private var isRecordingSpeech = false
     
     private var audioFileURL: URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent("kitty_voice.wav")
+        FileManager.default.temporaryDirectory.appendingPathComponent("figume_voice.wav")
     }
     
     override private init() {
@@ -43,7 +43,7 @@ class AudioEngineManager: NSObject, ObservableObject, AVAudioRecorderDelegate, A
     }
     
     private func setupAudioEngine() {
-        // Ultra Tatlı Kawaii Hello Kitty Ses Tonu (+850 cent tizleştirme + 1.35x hız)
+        // Ultra Tatlı Kawaii FiguMe 3D Ses Tonu (+850 cent tizleştirme + 1.35x hız)
         timePitch.pitch = 850.0
         timePitch.rate = 1.35
         
@@ -191,7 +191,7 @@ class AudioEngineManager: NSObject, ObservableObject, AVAudioRecorderDelegate, A
     func speakPhrase(_ text: String, completion: (() -> Void)? = nil) {
         speechSynthesizer.stopSpeaking(at: .immediate)
         let utterance = AVSpeechUtterance(string: text)
-        utterance.pitchMultiplier = 1.85 // Çok şirin anime/Hello Kitty tonu
+        utterance.pitchMultiplier = 1.85 // Çok şirin anime/FiguMe 3D tonu
         utterance.rate = 0.54
         utterance.voice = AVSpeechSynthesisVoice(language: "tr-TR")
         

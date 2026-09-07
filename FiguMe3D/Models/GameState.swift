@@ -132,7 +132,7 @@ class GameState: ObservableObject {
     }
     
     private func loadData() {
-        if let saved = UserDefaults.standard.data(forKey: "TalkingKitty_State"),
+        if let saved = UserDefaults.standard.data(forKey: "FiguMe_State"),
            let dict = try? JSONSerialization.jsonObject(with: saved) as? [String: Any] {
             hunger = dict["hunger"] as? Double ?? 80.0
             happiness = dict["happiness"] as? Double ?? 90.0
@@ -163,7 +163,7 @@ class GameState: ObservableObject {
             "currentRoomTheme": currentRoomTheme
         ]
         if let data = try? JSONSerialization.data(withJSONObject: dict) {
-            UserDefaults.standard.set(data, forKey: "TalkingKitty_State")
+            UserDefaults.standard.set(data, forKey: "FiguMe_State")
         }
     }
 }

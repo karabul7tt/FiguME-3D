@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct TalkingHelloKittyApp: App {
+struct FiguMe3DApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()

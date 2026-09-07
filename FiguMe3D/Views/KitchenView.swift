@@ -12,14 +12,14 @@ struct KitchenView: View {
                 .frame(width: 40, height: 5)
                 .padding(.top, 10)
             
-            Text("🍓 Hello Kitty'yi Besle")
+            Text("🍓 FiguMe 3D'yi Besle")
                 .font(.system(size: 18, weight: .bold, design: .rounded))
                 .foregroundColor(.pink)
             
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
                 ForEach(FoodItem.allFoods) { food in
                     Button {
-                        feedKitty(food: food)
+                        feedFiguMe(food: food)
                     } label: {
                         VStack(spacing: 4) {
                             Text(food.emoji)
@@ -49,7 +49,7 @@ struct KitchenView: View {
         .cornerRadius(24)
     }
     
-    private func feedKitty(food: FoodItem) {
+    private func feedFiguMe(food: FoodItem) {
         if gameState.hunger >= 100 {
             gameState.showSpeech("Karnım çok tok! Teşekkür ederim! 😋✨", duration: 2.5)
             SoundEffectsSynthesizer.shared.playPop()
