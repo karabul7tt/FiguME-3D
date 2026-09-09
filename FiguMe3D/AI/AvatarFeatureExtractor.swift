@@ -19,20 +19,108 @@ class AvatarFeatureExtractor {
             let width = CGFloat(cgImage.width)
             let height = CGFloat(cgImage.height)
             
-            // 2. Vision İnsan Segmentasyonu & Yüz Landmark Tespiti
+            // 2. Vision İnsan Segmentasyonu, Yüz Landmark & Hayvan Tespiti
             let landmarksRequest = VNDetectFaceLandmarksRequest()
             landmarksRequest.revision = VNDetectFaceLandmarksRequestRevision3
             
             let segmentationRequest = VNGeneratePersonSegmentationRequest()
             segmentationRequest.qualityLevel = .accurate // Yüksek hassasiyetli kişi maskesi
             
+            let animalRequest = VNRecognizeAnimalsRequest()
+            
             let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
-            try? handler.perform([landmarksRequest, segmentationRequest])
+            try? handler.perform([landmarksRequest, segmentationRequest, animalRequest])
             
             // Kişi Maskesi (Arka Planı Ayırmak İçin)
             let maskPixelBuffer = segmentationRequest.results?.first?.pixelBuffer
             
-            if let face = landmarksRequest.results?.first {
+            // =========================================================================
+            // 🐾 KEDİ & EVCİL HAYVAN ALGILAMA (Animal Recognition)
+            // =========================================================================
+            var detectedCatObservation: VNRecognizedObjectObservation? = nil
+            if let animalResults = animalRequest.results {
+                for obs in animalResults {
+                    for label in obs.labels {
+                        let id = label.identifier.lowercased()
+                        if (id == "cat" || id.contains("cat")) && label.confidence > 0.35 {
+                            detectedCatObservation = obs
+                            break
+                        }
+                    }
+                    if detectedCatObservation != nil { break }
+                }
+            }
+            
+            let faceResult = landmarksRequest.results?.first
+            let isCatDetected = (detectedCatObservation != nil) && (faceResult == nil || detectedCatObservation!.confidence >= (faceResult?.confidence ?? 0.0))
+            
+            if isCatDetected, let catObs = detectedCatObservation {
+                let box = catObs.boundingBox
+                let catRect = CGRect(
+                    x: box.origin.x * width,
+                    y: (1.0 - box.origin.y - box.height) * height,
+                    width: box.width * width,
+                    height: box.height * height
+                )
+                
+                traits.isAnimal = true
+                traits.animalType = "cat"
+                traits.gender = "female"
+                traits.outfitType = "collar"
+                traits.hasBeard = false
+                traits.hasMustache = false
+                traits.hasGlasses = false
+                traits.hasEyelashes = false
+                
+                // 1. Kedi Kürk Rengi (Baskın Renk)
+                if let furColor = self.getDominantColorInRect(cgImage: cgImage, rect: catRect, mask: maskPixelBuffer, filterSkinHex: nil) {
+                    traits.hairColorHex = furColor.toHex()
+                    traits.skinColorHex = furColor.toHex()
+                    traits.pantsColorHex = furColor.toHex()
+                } else {
+                    traits.hairColorHex = "#E67E22"
+                    traits.skinColorHex = "#E67E22"
+                }
+                
+                // 2. Kedi Göbek / Göğüs Beyazlığı (Açık tonlu yama)
+                let bellyRect = CGRect(
+                    x: catRect.midX - catRect.width * 0.25,
+                    y: catRect.midY,
+                    width: catRect.width * 0.50,
+                    height: catRect.height * 0.40
+                )
+                if let bellyColor = self.getDominantColorInRect(cgImage: cgImage, rect: bellyRect, mask: maskPixelBuffer, filterSkinHex: nil) {
+                    traits.secondaryColorHex = bellyColor.toHex()
+                } else {
+                    traits.secondaryColorHex = "#FFF5E6"
+                }
+                
+                // 3. Kedi Göz Rengi Tespiti (Üst Yüz Bölgesi)
+                let eyeRect = CGRect(
+                    x: catRect.midX - catRect.width * 0.30,
+                    y: catRect.minY + catRect.height * 0.15,
+                    width: catRect.width * 0.60,
+                    height: catRect.height * 0.25
+                )
+                if let eyeCol = self.getEyeColorInRect(cgImage: cgImage, rect: eyeRect) {
+                    traits.eyeColorHex = eyeCol.toHex()
+                } else {
+                    traits.eyeColorHex = "#2ECC71" // Zümrüt Yeşili
+                }
+                
+                // 4. Kedi Tasması (Canlı Kırmızı)
+                traits.shirtColorHex = "#E74C3C"
+                
+                DispatchQueue.main.async {
+                    completion(traits)
+                }
+                return
+            }
+            
+            // =========================================================================
+            // 👤 İNSAN 3D FİGÜR ÖZELLİK ÇIKARIMI (Landmark & Segmentasyon)
+            // =========================================================================
+            if let face = faceResult {
                 let box = face.boundingBox
                 let faceRect = CGRect(
                     x: box.origin.x * width,
@@ -709,9 +797,58 @@ class AvatarFeatureExtractor {
     private func colorDifference(_ c1: UIColor, _ c2: UIColor) -> CGFloat {
         var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0
         var r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0
-        c1.getRed(&r1, green: &g1, blue: &b1, alpha: nil)
-        c2.getRed(&r2, green: &g2, blue: &b2, alpha: nil)
         return abs(r1 - r2) + abs(g1 - g2) + abs(b1 - b2)
+    }
+    
+    private func getEyeColorInRect(cgImage: CGImage, rect: CGRect) -> UIColor? {
+        let width = cgImage.width
+        let height = cgImage.height
+        
+        let startX = max(0, min(width - 1, Int(rect.minX)))
+        let startY = max(0, min(height - 1, Int(rect.minY)))
+        let endX = max(startX + 1, min(width, Int(rect.maxX)))
+        let endY = max(startY + 1, min(height, Int(rect.maxY)))
+        
+        guard let dataProvider = cgImage.dataProvider,
+              let data = dataProvider.data,
+              let ptr = CFDataGetBytePtr(data) else { return nil }
+        
+        let bytesPerPixel = cgImage.bitsPerPixel / 8
+        let bytesPerRow = cgImage.bytesPerRow
+        let dataLength = CFDataGetLength(data)
+        
+        var totalR: CGFloat = 0, totalG: CGFloat = 0, totalB: CGFloat = 0
+        var eyePixelCount: CGFloat = 0
+        
+        let stepX = max(1, (endX - startX) / 12)
+        let stepY = max(1, (endY - startY) / 12)
+        
+        for y in stride(from: startY, to: endY, by: stepY) {
+            for x in stride(from: startX, to: endX, by: stepX) {
+                let offset = y * bytesPerRow + x * bytesPerPixel
+                if offset + 2 < dataLength {
+                    let r = CGFloat(ptr[offset]) / 255.0
+                    let g = CGFloat(ptr[offset + 1]) / 255.0
+                    let b = CGFloat(ptr[offset + 2]) / 255.0
+                    
+                    let maxVal = max(r, max(g, b))
+                    let minVal = min(r, min(g, b))
+                    let sat = maxVal > 0 ? (maxVal - minVal) / maxVal : 0
+                    let lum = 0.299 * r + 0.587 * g + 0.114 * b
+                    
+                    // Göz pikselleri genellikle kürkün ortasında canlı renkli (yeşil, mavi, altın) noktalardır
+                    if sat > 0.22 && lum > 0.20 && lum < 0.88 {
+                        totalR += r; totalG += g; totalB += b
+                        eyePixelCount += 1
+                    }
+                }
+            }
+        }
+        
+        if eyePixelCount >= 2 {
+            return UIColor(red: totalR / eyePixelCount, green: totalG / eyePixelCount, blue: totalB / eyePixelCount, alpha: 1.0)
+        }
+        return nil
     }
 }
 

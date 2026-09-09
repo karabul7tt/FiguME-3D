@@ -77,8 +77,14 @@ struct CharacterSwitcherView: View {
                                         .aspectRatio(contentMode: .fit)
                                         .frame(width: 65, height: 65)
                                         .clipShape(Circle())
+                                } else if char.traits.isAnimal && char.traits.animalType == "cat" {
+                                    Text("🐱")
+                                        .font(.system(size: 38))
                                 } else if char.isBuiltIn {
                                     Text("🐴")
+                                        .font(.system(size: 38))
+                                } else {
+                                    Text(char.traits.gender == "female" ? "👩" : "🧑")
                                         .font(.system(size: 38))
                                 }
                             }

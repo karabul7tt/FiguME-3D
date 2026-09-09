@@ -225,7 +225,7 @@ struct FiguMe3DStageView: View {
                     .padding(.bottom, 4)
             }
             
-            if characterManager.activeCharacter.isBuiltIn {
+            if characterManager.activeCharacter.isBuiltIn && characterManager.activeCharacter.traits.animalType == "horse" {
                 // 3D SceneKit Meme Atı Modeli
                 Horse3DSceneView(
                     gameState: gameState,
@@ -237,7 +237,7 @@ struct FiguMe3DStageView: View {
                 )
                 .frame(width: min(geo.size.width, 360), height: geo.size.height * 0.52)
             } else {
-                // 3D ROBLOX / PİXAR ÇİZGİ FİLM MODELİ (Sakal, Saç, Kıyafetleri Birebir 3D)
+                // 3D ROBLOX / PİXAR ÇİZGİ FİLM MODELİ (Sakal, Saç, Kıyafetleri Birebir 3D Veya 3D Kedi)
                 Roblox3DSceneView(
                     gameState: gameState,
                     audioEngine: audioEngine,
@@ -256,7 +256,11 @@ struct FiguMe3DStageView: View {
     private func triggerPetEffects(geo: GeometryProxy) {
         particleSystem.emitHearts(count: 4, at: CGPoint(x: geo.size.width / 2, y: geo.size.height / 2 - 20))
         HapticsManager.shared.purr()
-        SoundEffectsSynthesizer.shared.playPurr()
+        if characterManager.activeCharacter.traits.isAnimal && characterManager.activeCharacter.traits.animalType == "cat" {
+            SoundEffectsSynthesizer.shared.playMeow()
+        } else {
+            SoundEffectsSynthesizer.shared.playPurr()
+        }
         gameState.happiness = min(100.0, gameState.happiness + 2.0)
     }
     
@@ -273,7 +277,7 @@ struct FiguMe3DStageView: View {
                         .padding(.bottom, 6)
                 }
                 
-                if characterManager.activeCharacter.isBuiltIn {
+                if characterManager.activeCharacter.isBuiltIn && characterManager.activeCharacter.traits.animalType == "horse" {
                     Horse3DSceneView(
                         gameState: gameState,
                         audioEngine: audioEngine,
@@ -411,7 +415,7 @@ struct FiguMe3DStageView: View {
             Spacer()
             
             ZStack(alignment: .bottom) {
-                if characterManager.activeCharacter.isBuiltIn {
+                if characterManager.activeCharacter.isBuiltIn && characterManager.activeCharacter.traits.animalType == "horse" {
                     Horse3DSceneView(
                         gameState: gameState,
                         audioEngine: audioEngine,
@@ -541,7 +545,7 @@ struct FiguMe3DStageView: View {
                     .offset(y: -70)
                     .shadow(color: Color.blue.opacity(0.15), radius: 6)
                 
-                if characterManager.activeCharacter.isBuiltIn {
+                if characterManager.activeCharacter.isBuiltIn && characterManager.activeCharacter.traits.animalType == "horse" {
                     Horse3DSceneView(
                         gameState: gameState,
                         audioEngine: audioEngine,

@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var showMiniGame = false
     @State private var showCharacterCreator = false
     @State private var showCharacterSwitcher = false
+    @AppStorage("hasCreatedInitialCharacter") private var hasCreatedInitialCharacter: Bool = false
     
     var body: some View {
         ZStack {
@@ -35,6 +36,12 @@ struct ContentView: View {
         }
         .onAppear {
             audioEngine.startContinuousListening()
+            if !hasCreatedInitialCharacter {
+                hasCreatedInitialCharacter = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    showCharacterCreator = true
+                }
+            }
         }
         // Gardırop Alttan Açılan Çekmece (Canlı 3D Önizleme)
         .sheet(isPresented: $showCloset) {

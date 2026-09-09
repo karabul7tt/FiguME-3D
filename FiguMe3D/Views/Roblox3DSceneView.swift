@@ -60,8 +60,8 @@ struct Roblox3DSceneView: UIViewRepresentable {
         floorNode.position = SCNVector3(0, -1.35, 0)
         scene.rootNode.addChildNode(floorNode)
         
-        // 4. 3D PİXAR / CHIBI 3D FİGÜR MODELİ
-        let charRoot = create3DPixarFigurine(traits: traits)
+        // 4. 3D PİXAR FİGÜR VEYA 3D KEDİ MODELİ
+        let charRoot = createCharacterNode(traits: traits)
         charRoot.name = "CharacterRoot"
         charRoot.position = SCNVector3(0, -0.32, 0)
         scene.rootNode.addChildNode(charRoot)
@@ -88,7 +88,7 @@ struct Roblox3DSceneView: UIViewRepresentable {
             if let root = uiView.scene?.rootNode.childNode(withName: "CharacterRoot", recursively: false) {
                 root.removeFromParentNode()
             }
-            let newChar = create3DPixarFigurine(traits: traits)
+            let newChar = createCharacterNode(traits: traits)
             newChar.name = "CharacterRoot"
             newChar.position = SCNVector3(0, -0.32, 0)
             uiView.scene?.rootNode.addChildNode(newChar)
@@ -111,6 +111,17 @@ struct Roblox3DSceneView: UIViewRepresentable {
     
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
+    }
+    
+    // =========================================================================
+    // KARAKTER DÖNÜŞTÜRÜCÜ (İnsan Figürü veya 3D Sevimli Kedi)
+    // =========================================================================
+    private func createCharacterNode(traits: Avatar3DTraits) -> SCNNode {
+        if traits.isAnimal && traits.animalType == "cat" {
+            return create3DCatFigurine(traits: traits)
+        } else {
+            return create3DPixarFigurine(traits: traits)
+        }
     }
     
     // =========================================================================
@@ -387,7 +398,7 @@ struct Roblox3DSceneView: UIViewRepresentable {
         
         // -------------------------------------------------------------
         // 6. GÖVDE & AYIRT EDİCİ 3D KIYAFET GEOMETRİSİ
-        // (Hoodie / Gömlek / Takım Elbise / Tişört / Ceket)
+        // (Hoodie / Gömlek / Takım Elbise / Tişört)
         // -------------------------------------------------------------
         let torsoGeo = SCNCylinder(radius: isFemale ? 0.35 : 0.38, height: 0.72)
         torsoGeo.materials = [clothMat]
@@ -398,83 +409,101 @@ struct Roblox3DSceneView: UIViewRepresentable {
         switch traits.outfitType {
         case "hoodie":
             // ==========================================
-            // 🧥 3D HOODIE (KAPÜŞONLU SWEATSHIRT)
+            // 🧥 3D HOODIE (SWEATSHIRT ŞAPKASI & KANGURU CEP)
             // ==========================================
-            // 1. Kalın 3D Kapüşon Kıvrımı
-            let hood = SCNNode(geometry: SCNCylinder(radius: 0.44, height: 0.16))
-            hood.geometry?.materials = [clothMat]
-            hood.position = SCNVector3(0, 0.36, -0.08)
-            hood.scale = SCNVector3(1.05, 1.0, 1.25)
-            torsoNode.addChildNode(hood)
+            // 1. Belirgin 3D Sweatshirt Şapkası (Sırtta ve Boyun Arkasında Dökümlü Kapüşon)
+            let hoodGeo = SCNSphere(radius: 0.46)
+            hoodGeo.materials = [clothMat]
+            let hoodNode = SCNNode(geometry: hoodGeo)
+            hoodNode.name = "SweatshirtHood"
+            hoodNode.position = SCNVector3(0, 0.40, -0.25)
+            hoodNode.scale = SCNVector3(1.12, 0.88, 1.15)
+            torsoNode.addChildNode(hoodNode)
             
-            // 2. İki Adet Sarkan 3D Kapüşon İpi
+            // 2. Yaka Etrafında Kalın Dökümlü Kumaş Kıvrımı (Rolled Collar Hem)
+            let collarHemGeo = SCNCylinder(radius: 0.42, height: 0.14)
+            collarHemGeo.materials = [clothMat]
+            let collarHem = SCNNode(geometry: collarHemGeo)
+            collarHem.position = SCNVector3(0, 0.36, -0.04)
+            collarHem.scale = SCNVector3(1.08, 1.0, 1.18)
+            torsoNode.addChildNode(collarHem)
+            
+            // 3. İki Adet Sarkan 3D Kapüşon İpi & Altın Bağcık Uçları (Aglets)
             let stringMat = SCNMaterial()
             stringMat.diffuse.contents = UIColor.white
             for i in [-1.0, 1.0] {
-                let str = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.28))
+                let str = SCNNode(geometry: SCNCylinder(radius: 0.016, height: 0.30))
                 str.geometry?.materials = [stringMat]
-                str.position = SCNVector3(Float(i) * 0.09, 0.16, 0.39)
+                str.position = SCNVector3(Float(i) * 0.10, 0.18, 0.39)
                 torsoNode.addChildNode(str)
                 
-                let aglet = SCNNode(geometry: SCNCylinder(radius: 0.022, height: 0.045))
-                aglet.geometry?.firstMaterial?.diffuse.contents = UIColor(red: 0.85, green: 0.75, blue: 0.2, alpha: 1.0)
-                aglet.position = SCNVector3(0, -0.14, 0)
+                let aglet = SCNNode(geometry: SCNCylinder(radius: 0.024, height: 0.05))
+                aglet.geometry?.firstMaterial?.diffuse.contents = UIColor(red: 0.9, green: 0.8, blue: 0.2, alpha: 1.0)
+                aglet.position = SCNVector3(0, -0.15, 0)
                 str.addChildNode(aglet)
             }
             
-            // 3. Ön Kanguru Cebi
-            let pocket = SCNNode(geometry: SCNBox(width: 0.44, height: 0.24, length: 0.10, chamferRadius: 0.03))
+            // 4. Ön Kanguru Cebi
+            let pocket = SCNNode(geometry: SCNBox(width: 0.46, height: 0.25, length: 0.10, chamferRadius: 0.03))
             pocket.geometry?.materials = [clothMat]
-            pocket.position = SCNVector3(0, -0.14, 0.34)
+            pocket.position = SCNVector3(0, -0.13, 0.34)
             torsoNode.addChildNode(pocket)
             
-            // 4. Etek Lastiği
-            let band = SCNNode(geometry: SCNCylinder(radius: 0.39, height: 0.08))
+            // 5. Etek Lastiği
+            let band = SCNNode(geometry: SCNCylinder(radius: 0.40, height: 0.08))
             band.geometry?.materials = [clothMat]
             band.position = SCNVector3(0, -0.34, 0)
             torsoNode.addChildNode(band)
             
         case "shirt":
             // ==========================================
-            // 👔 3D GÖMLEK (BUTTON-DOWN SHIRT)
+            // 👔 3D GÖMLEK (DÜĞMELİ, YAKALI, CEPLİ)
             // ==========================================
             // 1. Sivri 3D Yaka Kanatları
             let collarMat = SCNMaterial()
             collarMat.diffuse.contents = shirtColor
             for i in [-1.0, 1.0] {
-                let wing = SCNNode(geometry: SCNBox(width: 0.18, height: 0.15, length: 0.04, chamferRadius: 0.01))
+                let wing = SCNNode(geometry: SCNBox(width: 0.20, height: 0.16, length: 0.045, chamferRadius: 0.015))
                 wing.geometry?.materials = [collarMat]
                 wing.position = SCNVector3(Float(i) * 0.16, 0.32, 0.36)
                 wing.eulerAngles = SCNVector3(0.2, Float(-i) * 0.35, Float(i) * 0.45)
                 torsoNode.addChildNode(wing)
             }
             
-            // 2. Dikey Düğme Şeridi
-            let placket = SCNNode(geometry: SCNBox(width: 0.08, height: 0.65, length: 0.03, chamferRadius: 0.01))
+            // 2. Dikey Düğme Şeridi (Placket)
+            let placket = SCNNode(geometry: SCNBox(width: 0.09, height: 0.68, length: 0.035, chamferRadius: 0.01))
             placket.geometry?.materials = [collarMat]
             placket.position = SCNVector3(0, 0.02, 0.38)
             torsoNode.addChildNode(placket)
             
-            // 3. Parlak Beyaz 3D Düğmeler
+            // 3. Parlak Beyaz 3D Düğmeler (Gerçek Düğme Kabartması ve İplik Detayı)
             let btnMat = SCNMaterial()
-            btnMat.diffuse.contents = UIColor.white
-            for b in [0.24, 0.10, -0.04, -0.18] {
-                let btn = SCNNode(geometry: SCNCylinder(radius: 0.022, height: 0.015))
+            btnMat.diffuse.contents = UIColor(white: 0.96, alpha: 1.0)
+            btnMat.specular.contents = UIColor.white
+            btnMat.roughness.contents = 0.2
+            for b in [0.26, 0.12, -0.02, -0.16] {
+                let btn = SCNNode(geometry: SCNCylinder(radius: 0.026, height: 0.018))
                 btn.geometry?.materials = [btnMat]
                 btn.position = SCNVector3(0, Float(b), 0.40)
                 btn.eulerAngles = SCNVector3(Float.pi/2, 0, 0)
+                
+                // Düğme deliği / dikiş noktası
+                let dot = SCNNode(geometry: SCNCylinder(radius: 0.008, height: 0.022))
+                dot.geometry?.firstMaterial?.diffuse.contents = UIColor(white: 0.25, alpha: 1.0)
+                btn.addChildNode(dot)
+                
                 torsoNode.addChildNode(btn)
             }
             
             // 4. Göğüs Cebi
-            let chestPocket = SCNNode(geometry: SCNBox(width: 0.14, height: 0.15, length: 0.02, chamferRadius: 0.01))
+            let chestPocket = SCNNode(geometry: SCNBox(width: 0.15, height: 0.16, length: 0.025, chamferRadius: 0.01))
             chestPocket.geometry?.materials = [collarMat]
             chestPocket.position = SCNVector3(0.20, 0.08, 0.36)
             torsoNode.addChildNode(chestPocket)
             
         case "suit":
             // ==========================================
-            // 🤵 3D TAKIM ELBİSE & SMOKİN
+            // 🤵 3D TAKIM ELBİSE & SMOKİN (CEKET DÜĞMELERİ & MENDİL)
             // ==========================================
             let whiteShirt = SCNNode(geometry: SCNBox(width: 0.26, height: 0.35, length: 0.04, chamferRadius: 0.01))
             whiteShirt.geometry?.firstMaterial?.diffuse.contents = UIColor.white
@@ -488,6 +517,23 @@ struct Roblox3DSceneView: UIViewRepresentable {
                 lapel.eulerAngles = SCNVector3(0, 0, Float(-i) * 0.35)
                 torsoNode.addChildNode(lapel)
             }
+            
+            // Ceket Kapatma Düğmeleri
+            let suitBtnMat = SCNMaterial()
+            suitBtnMat.diffuse.contents = UIColor(white: 0.15, alpha: 1.0)
+            for b in [-0.04, -0.18] {
+                let sBtn = SCNNode(geometry: SCNCylinder(radius: 0.024, height: 0.016))
+                sBtn.geometry?.materials = [suitBtnMat]
+                sBtn.position = SCNVector3(0, Float(b), 0.40)
+                sBtn.eulerAngles = SCNVector3(Float.pi/2, 0, 0)
+                torsoNode.addChildNode(sBtn)
+            }
+            
+            // Cep Mendili (Pocket Square)
+            let squareNode = SCNNode(geometry: SCNBox(width: 0.09, height: 0.05, length: 0.02, chamferRadius: 0.005))
+            squareNode.geometry?.firstMaterial?.diffuse.contents = UIColor.white
+            squareNode.position = SCNVector3(0.20, 0.18, 0.38)
+            torsoNode.addChildNode(squareNode)
             
             let tieMat = SCNMaterial()
             tieMat.diffuse.contents = UIColor(red: 0.85, green: 0.15, blue: 0.25, alpha: 1.0)
@@ -505,11 +551,17 @@ struct Roblox3DSceneView: UIViewRepresentable {
             // ==========================================
             // 👕 3D TİŞÖRT (CREW-NECK T-SHIRT)
             // ==========================================
-            let crewNeck = SCNNode(geometry: SCNCylinder(radius: 0.25, height: 0.05))
+            let crewNeck = SCNNode(geometry: SCNCylinder(radius: 0.26, height: 0.06))
             let collarColor = UIColor.fromHex(traits.shirtColorHex).withAlphaComponent(0.85)
             crewNeck.geometry?.firstMaterial?.diffuse.contents = collarColor
             crewNeck.position = SCNVector3(0, 0.35, 0)
             torsoNode.addChildNode(crewNeck)
+            
+            // Tişört Göğüs Logosu / İkonu
+            let badge = SCNNode(geometry: SCNSphere(radius: 0.05))
+            badge.geometry?.firstMaterial?.diffuse.contents = UIColor.white.withAlphaComponent(0.8)
+            badge.position = SCNVector3(0.18, 0.16, 0.36)
+            torsoNode.addChildNode(badge)
         }
         
         root.addChildNode(torsoNode)
@@ -546,6 +598,15 @@ struct Roblox3DSceneView: UIViewRepresentable {
                 cuff.geometry?.materials = [clothMat]
                 cuff.position = SCNVector3(0, -0.26, 0)
                 armGroup.addChildNode(cuff)
+                
+                // Gömlek Kol Manşet Düğmesi
+                if traits.outfitType == "shirt" {
+                    let cuffBtn = SCNNode(geometry: SCNCylinder(radius: 0.016, height: 0.012))
+                    cuffBtn.geometry?.firstMaterial?.diffuse.contents = UIColor.white
+                    cuffBtn.position = SCNVector3(Float(i) * 0.11, -0.26, 0.04)
+                    cuffBtn.eulerAngles = SCNVector3(0, 0, Float.pi/2)
+                    armGroup.addChildNode(cuffBtn)
+                }
             }
             
             // Yuvarlak El
@@ -579,6 +640,313 @@ struct Roblox3DSceneView: UIViewRepresentable {
             
             root.addChildNode(legNode)
         }
+        
+        return root
+    }
+    
+    // =========================================================================
+    // 🐾 3D PİXAR / SEVİMLİ KEDİ FİGÜRÜ GEOMETRİSİ & ANİMASYONLARI
+    // =========================================================================
+    private func create3DCatFigurine(traits: Avatar3DTraits) -> SCNNode {
+        let root = SCNNode()
+        
+        let furColor = UIColor.fromHex(traits.hairColorHex)
+        let secondaryColor = UIColor.fromHex(traits.secondaryColorHex)
+        let eyeColor = UIColor.fromHex(traits.eyeColorHex)
+        let collarColor = UIColor.fromHex(traits.shirtColorHex)
+        let pinkColor = UIColor(red: 1.0, green: 0.65, blue: 0.72, alpha: 1.0)
+        
+        let furMat = SCNMaterial()
+        furMat.diffuse.contents = furColor
+        furMat.roughness.contents = 0.55
+        furMat.specular.contents = UIColor(white: 0.25, alpha: 1.0)
+        
+        let bellyMat = SCNMaterial()
+        bellyMat.diffuse.contents = secondaryColor
+        bellyMat.roughness.contents = 0.6
+        
+        let pinkMat = SCNMaterial()
+        pinkMat.diffuse.contents = pinkColor
+        pinkMat.roughness.contents = 0.4
+        
+        // -------------------------------------------------------------
+        // 1. KEDİ KAFASI (CHİBİ YUMURTA/KÜRESEL KAFA & TOMBUL YANAKLAR)
+        // -------------------------------------------------------------
+        let headGeo = SCNSphere(radius: 0.56)
+        headGeo.materials = [furMat]
+        let headNode = SCNNode(geometry: headGeo)
+        headNode.name = "Head"
+        headNode.scale = SCNVector3(1.16, 0.98, 1.02)
+        headNode.position = SCNVector3(0, 0.52, 0)
+        
+        // Yanak Tüyleri (Fluffy Cheeks)
+        for i in [-1.0, 1.0] {
+            let cheekFluff = SCNNode(geometry: SCNCone(topRadius: 0.01, bottomRadius: 0.12, height: 0.24))
+            cheekFluff.geometry?.materials = [furMat]
+            cheekFluff.position = SCNVector3(Float(i) * 0.58, -0.08, 0.05)
+            cheekFluff.eulerAngles = SCNVector3(0, 0, Float(-i) * 1.25)
+            headNode.addChildNode(cheekFluff)
+        }
+        
+        // -------------------------------------------------------------
+        // 2. SİVRİ 3D KEDİ KULAKLARI & İÇ PEMBE DOKU
+        // -------------------------------------------------------------
+        for i in [-1.0, 1.0] {
+            let earGroup = SCNNode()
+            earGroup.name = i < 0 ? "LeftEar" : "RightEar"
+            earGroup.position = SCNVector3(Float(i) * 0.32, 0.46, -0.04)
+            earGroup.eulerAngles = SCNVector3(-0.10, Float(i) * 0.12, Float(-i) * 0.34)
+            
+            // Dış Kulak (Kürk Rengi)
+            let outerEarGeo = SCNCone(topRadius: 0.02, bottomRadius: 0.18, height: 0.34)
+            outerEarGeo.materials = [furMat]
+            let outerEar = SCNNode(geometry: outerEarGeo)
+            outerEar.scale = SCNVector3(1.0, 1.0, 0.55)
+            earGroup.addChildNode(outerEar)
+            
+            // İç Kulak (Açık Pembe Doku)
+            let innerEarGeo = SCNCone(topRadius: 0.01, bottomRadius: 0.13, height: 0.26)
+            innerEarGeo.materials = [pinkMat]
+            let innerEar = SCNNode(geometry: innerEarGeo)
+            innerEar.scale = SCNVector3(0.9, 0.9, 0.45)
+            innerEar.position = SCNVector3(0, -0.02, 0.04)
+            earGroup.addChildNode(innerEar)
+            
+            headNode.addChildNode(earGroup)
+        }
+        
+        // -------------------------------------------------------------
+        // 3. PARLAK ANİME KEDİ GÖZLERİ & GÖZ BEBEKLERİ
+        // -------------------------------------------------------------
+        for i in [-1.0, 1.0] {
+            let eyeGroup = SCNNode()
+            eyeGroup.position = SCNVector3(Float(i) * 0.23, 0.06, 0.46)
+            eyeGroup.eulerAngles = SCNVector3(0, Float(i) * 0.16, 0)
+            
+            // Göz Akı / Yuvası
+            let eyeWhiteGeo = SCNSphere(radius: 0.15)
+            let eyeWhiteMat = SCNMaterial()
+            eyeWhiteMat.diffuse.contents = UIColor.white
+            eyeWhiteGeo.materials = [eyeWhiteMat]
+            let eyeWhite = SCNNode(geometry: eyeWhiteGeo)
+            eyeWhite.scale = SCNVector3(1.0, 1.15, 0.5)
+            eyeGroup.addChildNode(eyeWhite)
+            
+            // Canlı Renkli İris (Emerald, Gold, Sapphire)
+            let irisGeo = SCNSphere(radius: 0.12)
+            let irisMat = SCNMaterial()
+            irisMat.diffuse.contents = eyeColor
+            irisMat.specular.contents = UIColor.white
+            irisMat.roughness.contents = 0.15
+            irisGeo.materials = [irisMat]
+            let irisNode = SCNNode(geometry: irisGeo)
+            irisNode.position = SCNVector3(0, 0, 0.04)
+            irisNode.scale = SCNVector3(0.95, 1.05, 0.5)
+            eyeGroup.addChildNode(irisNode)
+            
+            // Kedi Göz Bebeği (Dikey Elips / Pupil)
+            let pupilGeo = SCNCapsule(capRadius: 0.032, height: 0.16)
+            let pupilMat = SCNMaterial()
+            pupilMat.diffuse.contents = UIColor.black
+            pupilGeo.materials = [pupilMat]
+            let pupil = SCNNode(geometry: pupilGeo)
+            pupil.position = SCNVector3(0, 0, 0.09)
+            eyeGroup.addChildNode(pupil)
+            
+            // Işıltı / Parıltı Noktaları (Gleams)
+            let gleam1 = SCNNode(geometry: SCNSphere(radius: 0.04))
+            gleam1.geometry?.firstMaterial?.diffuse.contents = UIColor.white
+            gleam1.position = SCNVector3(0.04, 0.045, 0.12)
+            eyeGroup.addChildNode(gleam1)
+            
+            let gleam2 = SCNNode(geometry: SCNSphere(radius: 0.022))
+            gleam2.geometry?.firstMaterial?.diffuse.contents = UIColor.white
+            gleam2.position = SCNVector3(-0.035, -0.035, 0.12)
+            eyeGroup.addChildNode(gleam2)
+            
+            headNode.addChildNode(eyeGroup)
+        }
+        
+        // -------------------------------------------------------------
+        // 4. KEDİ AĞIZ/BURUN KABARTISI (MUZZLE), PEMBE BURUN & BIYIKLAR
+        // -------------------------------------------------------------
+        // İki taraf yanak yastıkları (Muzzle pads)
+        for i in [-1.0, 1.0] {
+            let padGeo = SCNSphere(radius: 0.10)
+            padGeo.materials = [bellyMat]
+            let pad = SCNNode(geometry: padGeo)
+            pad.scale = SCNVector3(1.1, 0.85, 0.7)
+            pad.position = SCNVector3(Float(i) * 0.08, -0.12, 0.50)
+            headNode.addChildNode(pad)
+            
+            // Gerçek 3D Bıyıklar (3 adet ince bıyık teli)
+            let whiskerMat = SCNMaterial()
+            whiskerMat.diffuse.contents = UIColor(white: 0.95, alpha: 0.85)
+            for w in [-1.0, 0.0, 1.0] {
+                let whisker = SCNNode(geometry: SCNCylinder(radius: 0.005, height: 0.32))
+                whisker.geometry?.materials = [whiskerMat]
+                whisker.position = SCNVector3(Float(i) * 0.22, -0.11 + Float(w) * 0.03, 0.48)
+                whisker.eulerAngles = SCNVector3(0, Float(i) * 0.3, Float.pi/2 + Float(-i) * (Float(w) * 0.15))
+                headNode.addChildNode(whisker)
+            }
+        }
+        
+        // Küçük Pembe Üçgen Burun
+        let noseGeo = SCNCone(topRadius: 0.01, bottomRadius: 0.045, height: 0.055)
+        noseGeo.materials = [pinkMat]
+        let noseNode = SCNNode(geometry: noseGeo)
+        noseNode.position = SCNVector3(0, -0.06, 0.55)
+        noseNode.eulerAngles = SCNVector3(Float.pi, 0, 0)
+        headNode.addChildNode(noseNode)
+        
+        // Sevimli Kedi Ağzı
+        let mouthGeo = SCNCylinder(radius: 0.06, height: 0.02)
+        let mouthMat = SCNMaterial()
+        mouthMat.diffuse.contents = UIColor(red: 0.85, green: 0.3, blue: 0.4, alpha: 1.0)
+        mouthGeo.materials = [mouthMat]
+        let mouthNode = SCNNode(geometry: mouthGeo)
+        mouthNode.name = "Mouth"
+        mouthNode.position = SCNVector3(0, -0.19, 0.50)
+        mouthNode.scale = SCNVector3(1.0, 0.35, 0.6)
+        mouthNode.eulerAngles = SCNVector3(Float.pi/2, 0, 0)
+        headNode.addChildNode(mouthNode)
+        
+        root.addChildNode(headNode)
+        
+        // -------------------------------------------------------------
+        // 5. ŞIK TASMA VE PARILTI ALTIN ZİL (BELL)
+        // -------------------------------------------------------------
+        let collarMat = SCNMaterial()
+        collarMat.diffuse.contents = collarColor
+        collarMat.roughness.contents = 0.4
+        
+        let collarGeo = SCNCylinder(radius: 0.36, height: 0.08)
+        collarGeo.materials = [collarMat]
+        let collarNode = SCNNode(geometry: collarGeo)
+        collarNode.position = SCNVector3(0, 0.16, -0.02)
+        root.addChildNode(collarNode)
+        
+        // Altın Zil
+        let goldMat = SCNMaterial()
+        goldMat.diffuse.contents = UIColor(red: 1.0, green: 0.82, blue: 0.12, alpha: 1.0)
+        goldMat.metalness.contents = 0.95
+        goldMat.roughness.contents = 0.18
+        let bellGeo = SCNSphere(radius: 0.075)
+        bellGeo.materials = [goldMat]
+        let bellNode = SCNNode(geometry: bellGeo)
+        bellNode.position = SCNVector3(0, 0.14, 0.36)
+        
+        let bellSlot = SCNNode(geometry: SCNCylinder(radius: 0.015, height: 0.04))
+        bellSlot.geometry?.firstMaterial?.diffuse.contents = UIColor.black
+        bellSlot.position = SCNVector3(0, -0.025, 0.065)
+        bellSlot.eulerAngles = SCNVector3(Float.pi/2, 0, 0)
+        bellNode.addChildNode(bellSlot)
+        root.addChildNode(bellNode)
+        
+        // -------------------------------------------------------------
+        // 6. GÖVDE & BEYAZ GÖĞÜS/GÖBEK TÜYLERİ
+        // -------------------------------------------------------------
+        let bodyGeo = SCNSphere(radius: 0.44)
+        bodyGeo.materials = [furMat]
+        let bodyNode = SCNNode(geometry: bodyGeo)
+        bodyNode.name = "Torso"
+        bodyNode.scale = SCNVector3(0.98, 1.18, 0.92)
+        bodyNode.position = SCNVector3(0, -0.12, -0.04)
+        
+        // Ön Göbek/Göğüs Açık Renk Yaması
+        let chestGeo = SCNSphere(radius: 0.36)
+        chestGeo.materials = [bellyMat]
+        let chestNode = SCNNode(geometry: chestGeo)
+        chestNode.scale = SCNVector3(0.72, 1.05, 0.40)
+        chestNode.position = SCNVector3(0, 0.02, 0.32)
+        bodyNode.addChildNode(chestNode)
+        root.addChildNode(bodyNode)
+        
+        // -------------------------------------------------------------
+        // 7. ÖN PATİLER & PEMBE PATİ YASTIKÇIKLARI
+        // -------------------------------------------------------------
+        for i in [-1.0, 1.0] {
+            let frontArm = SCNNode()
+            frontArm.name = i < 0 ? "LeftArm" : "RightArm"
+            frontArm.position = SCNVector3(Float(i) * 0.20, -0.10, 0.22)
+            frontArm.eulerAngles = SCNVector3(0.12, 0, Float(-i) * 0.06)
+            
+            let pawLeg = SCNNode(geometry: SCNCylinder(radius: 0.085, height: 0.44))
+            pawLeg.geometry?.materials = [bellyMat]
+            pawLeg.position = SCNVector3(0, -0.12, 0)
+            frontArm.addChildNode(pawLeg)
+            
+            // Pati ucu
+            let pawTip = SCNNode(geometry: SCNSphere(radius: 0.095))
+            pawTip.geometry?.materials = [bellyMat]
+            pawTip.scale = SCNVector3(1.0, 0.75, 1.2)
+            pawTip.position = SCNVector3(0, -0.32, 0.04)
+            frontArm.addChildNode(pawTip)
+            
+            // Pati altı pembe yastıkçık
+            let pad = SCNNode(geometry: SCNCylinder(radius: 0.04, height: 0.01))
+            pad.geometry?.materials = [pinkMat]
+            pad.position = SCNVector3(0, -0.38, 0.03)
+            frontArm.addChildNode(pad)
+            
+            root.addChildNode(frontArm)
+        }
+        
+        // -------------------------------------------------------------
+        // 8. ARKA PATİLER / BUTLAR (HİND LEGS)
+        // -------------------------------------------------------------
+        for i in [-1.0, 1.0] {
+            let hindLeg = SCNNode()
+            hindLeg.name = i < 0 ? "LeftLeg" : "RightLeg"
+            hindLeg.position = SCNVector3(Float(i) * 0.32, -0.42, -0.06)
+            
+            let thigh = SCNNode(geometry: SCNSphere(radius: 0.18))
+            thigh.geometry?.materials = [furMat]
+            thigh.scale = SCNVector3(0.7, 1.2, 1.0)
+            hindLeg.addChildNode(thigh)
+            
+            let foot = SCNNode(geometry: SCNBox(width: 0.14, height: 0.10, length: 0.26, chamferRadius: 0.04))
+            foot.geometry?.materials = [bellyMat]
+            foot.position = SCNVector3(0, -0.16, 0.10)
+            hindLeg.addChildNode(foot)
+            
+            root.addChildNode(hindLeg)
+        }
+        
+        // -------------------------------------------------------------
+        // 9. DALGALANAN 3D KEDİ KUYRUĞU & CANLI SALINIM ANİMASYONU
+        // -------------------------------------------------------------
+        let tailBase = SCNNode()
+        tailBase.name = "Tail"
+        tailBase.position = SCNVector3(0, -0.36, -0.36)
+        tailBase.eulerAngles = SCNVector3(-0.4, 0, 0)
+        
+        let tailGeo = SCNCapsule(capRadius: 0.055, height: 0.65)
+        tailGeo.materials = [furMat]
+        let tailNode = SCNNode(geometry: tailGeo)
+        tailNode.position = SCNVector3(0, 0.26, -0.12)
+        tailNode.eulerAngles = SCNVector3(0.5, 0, 0)
+        
+        // Kuyruk ucu beyazı
+        let tipGeo = SCNSphere(radius: 0.06)
+        tipGeo.materials = [bellyMat]
+        let tipNode = SCNNode(geometry: tipGeo)
+        tipNode.position = SCNVector3(0, 0.30, 0)
+        tailNode.addChildNode(tipNode)
+        
+        tailBase.addChildNode(tailNode)
+        
+        // Kuyruk Canlı Sallanma Animasyonu (Cat Tail Swish)
+        let swayL = SCNAction.rotateBy(x: 0, y: 0.35, z: 0.18, duration: 1.1)
+        swayL.timingMode = .easeInEaseOut
+        let swayR = SCNAction.rotateBy(x: 0, y: -0.70, z: -0.36, duration: 2.2)
+        swayR.timingMode = .easeInEaseOut
+        let swayBack = SCNAction.rotateBy(x: 0, y: 0.35, z: 0.18, duration: 1.1)
+        swayBack.timingMode = .easeInEaseOut
+        let tailAnimation = SCNAction.repeatForever(SCNAction.sequence([swayL, swayR, swayBack]))
+        tailBase.runAction(tailAnimation)
+        
+        root.addChildNode(tailBase)
         
         return root
     }
@@ -728,14 +1096,32 @@ struct Roblox3DSceneView: UIViewRepresentable {
         
         @objc func handleTap(_ gesture: UITapGestureRecognizer) {
             triggerJoyCelebration()
+            
+            // Kedi ise miyavlasın ve kulaklarını titretsin
+            if parent.traits.isAnimal && parent.traits.animalType == "cat" {
+                SoundEffectsSynthesizer.shared.playMeow()
+                if let char = charNode {
+                    if let lEar = char.childNode(withName: "LeftEar", recursively: true),
+                       let rEar = char.childNode(withName: "RightEar", recursively: true) {
+                        let twitchL = SCNAction.sequence([
+                            SCNAction.rotateBy(x: 0, y: 0, z: -0.25, duration: 0.08),
+                            SCNAction.rotateBy(x: 0, y: 0, z: 0.25, duration: 0.08)
+                        ])
+                        let twitchR = SCNAction.sequence([
+                            SCNAction.rotateBy(x: 0, y: 0, z: 0.25, duration: 0.08),
+                            SCNAction.rotateBy(x: 0, y: 0, z: -0.25, duration: 0.08)
+                        ])
+                        lEar.runAction(SCNAction.repeat(twitchL, count: 2))
+                        rEar.runAction(SCNAction.repeat(twitchR, count: 2))
+                    }
+                }
+            }
+            
             parent.onPet()
         }
         
         func startIdleAnimation() {
-            guard let char = charNode,
-                  let leftArm = char.childNode(withName: "LeftArm", recursively: true),
-                  let rightArm = char.childNode(withName: "RightArm", recursively: true),
-                  let head = char.childNode(withName: "Head", recursively: true) else { return }
+            guard let char = charNode else { return }
             
             let breatheUp = SCNAction.scale(to: 1.02, duration: 1.2)
             breatheUp.timingMode = .easeInEaseOut
@@ -743,18 +1129,23 @@ struct Roblox3DSceneView: UIViewRepresentable {
             breatheDown.timingMode = .easeInEaseOut
             char.runAction(SCNAction.repeatForever(SCNAction.sequence([breatheUp, breatheDown])))
             
-            let headTiltL = SCNAction.rotateBy(x: 0.04, y: 0, z: 0.05, duration: 1.4)
-            headTiltL.timingMode = .easeInEaseOut
-            let headTiltR = SCNAction.rotateBy(x: -0.04, y: 0, z: -0.05, duration: 1.4)
-            headTiltR.timingMode = .easeInEaseOut
-            head.runAction(SCNAction.repeatForever(SCNAction.sequence([headTiltL, headTiltR])))
+            if let head = char.childNode(withName: "Head", recursively: true) {
+                let headTiltL = SCNAction.rotateBy(x: 0.04, y: 0, z: 0.05, duration: 1.4)
+                headTiltL.timingMode = .easeInEaseOut
+                let headTiltR = SCNAction.rotateBy(x: -0.04, y: 0, z: -0.05, duration: 1.4)
+                headTiltR.timingMode = .easeInEaseOut
+                head.runAction(SCNAction.repeatForever(SCNAction.sequence([headTiltL, headTiltR])))
+            }
             
-            let armSwingF = SCNAction.rotateBy(x: 0.12, y: 0, z: 0, duration: 1.2)
-            armSwingF.timingMode = .easeInEaseOut
-            let armSwingB = SCNAction.rotateBy(x: -0.12, y: 0, z: 0, duration: 1.2)
-            armSwingB.timingMode = .easeInEaseOut
-            leftArm.runAction(SCNAction.repeatForever(SCNAction.sequence([armSwingF, armSwingB])))
-            rightArm.runAction(SCNAction.repeatForever(SCNAction.sequence([armSwingB, armSwingF])))
+            if let leftArm = char.childNode(withName: "LeftArm", recursively: true),
+               let rightArm = char.childNode(withName: "RightArm", recursively: true) {
+                let armSwingF = SCNAction.rotateBy(x: 0.12, y: 0, z: 0, duration: 1.2)
+                armSwingF.timingMode = .easeInEaseOut
+                let armSwingB = SCNAction.rotateBy(x: -0.12, y: 0, z: 0, duration: 1.2)
+                armSwingB.timingMode = .easeInEaseOut
+                leftArm.runAction(SCNAction.repeatForever(SCNAction.sequence([armSwingF, armSwingB])))
+                rightArm.runAction(SCNAction.repeatForever(SCNAction.sequence([armSwingB, armSwingF])))
+            }
         }
         
         func triggerJoyCelebration() {

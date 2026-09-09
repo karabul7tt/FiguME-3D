@@ -20,12 +20,109 @@ struct Avatar3DTraits: Codable, Hashable {
     var beardColorHex: String = "#3D2314"     // Sakal / Bıyık rengi
     var hasGlasses: Bool = false              // Gözlük
     var hasEyelashes: Bool = false            // Uzun Kadın Kirpikleri
-    var outfitType: String = "tshirt"         // "tshirt", "hoodie", "shirt", "suit", "jacket"
-    var shirtColorHex: String = "#1E88E5"     // Kıyafetin ana rengi
+    var outfitType: String = "hoodie"         // "tshirt", "hoodie", "shirt", "suit", "jacket", "collar"
+    var shirtColorHex: String = "#FF6D00"     // Kıyafetin ana rengi
     var secondaryColorHex: String = "#FFFFFF" // Yaka, iç tişört veya ip detay rengi
     var pantsColorHex: String = "#212121"     // Pantolon / Etek rengi
     var isAnimal: Bool = false                // Hayvan mı insan mı?
-    var animalType: String = "horse"          // "horse", "cat", "dog"
+    var animalType: String = "cat"            // "cat", "horse", "dog"
+    var eyeColorHex: String = "#2ECC71"       // Göz rengi (kediler veya insan figürleri için)
+    
+    init(
+        gender: String = "male",
+        skinColorHex: String = "#F5D0A9",
+        hairColorHex: String = "#3D2314",
+        hairStyle: String = "wavy",
+        hasBeard: Bool = false,
+        hasMustache: Bool = false,
+        beardColorHex: String = "#3D2314",
+        hasGlasses: Bool = false,
+        hasEyelashes: Bool = false,
+        outfitType: String = "hoodie",
+        shirtColorHex: String = "#FF6D00",
+        secondaryColorHex: String = "#FFFFFF",
+        pantsColorHex: String = "#212121",
+        isAnimal: Bool = false,
+        animalType: String = "cat",
+        eyeColorHex: String = "#2ECC71"
+    ) {
+        self.gender = gender
+        self.skinColorHex = skinColorHex
+        self.hairColorHex = hairColorHex
+        self.hairStyle = hairStyle
+        self.hasBeard = hasBeard
+        self.hasMustache = hasMustache
+        self.beardColorHex = beardColorHex
+        self.hasGlasses = hasGlasses
+        self.hasEyelashes = hasEyelashes
+        self.outfitType = outfitType
+        self.shirtColorHex = shirtColorHex
+        self.secondaryColorHex = secondaryColorHex
+        self.pantsColorHex = pantsColorHex
+        self.isAnimal = isAnimal
+        self.animalType = animalType
+        self.eyeColorHex = eyeColorHex
+    }
+    
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.gender = try container.decodeIfPresent(String.self, forKey: .gender) ?? "male"
+        self.skinColorHex = try container.decodeIfPresent(String.self, forKey: .skinColorHex) ?? "#F5D0A9"
+        self.hairColorHex = try container.decodeIfPresent(String.self, forKey: .hairColorHex) ?? "#3D2314"
+        self.hairStyle = try container.decodeIfPresent(String.self, forKey: .hairStyle) ?? "wavy"
+        self.hasBeard = try container.decodeIfPresent(Bool.self, forKey: .hasBeard) ?? false
+        self.hasMustache = try container.decodeIfPresent(Bool.self, forKey: .hasMustache) ?? false
+        self.beardColorHex = try container.decodeIfPresent(String.self, forKey: .beardColorHex) ?? "#3D2314"
+        self.hasGlasses = try container.decodeIfPresent(Bool.self, forKey: .hasGlasses) ?? false
+        self.hasEyelashes = try container.decodeIfPresent(Bool.self, forKey: .hasEyelashes) ?? false
+        self.outfitType = try container.decodeIfPresent(String.self, forKey: .outfitType) ?? "hoodie"
+        self.shirtColorHex = try container.decodeIfPresent(String.self, forKey: .shirtColorHex) ?? "#FF6D00"
+        self.secondaryColorHex = try container.decodeIfPresent(String.self, forKey: .secondaryColorHex) ?? "#FFFFFF"
+        self.pantsColorHex = try container.decodeIfPresent(String.self, forKey: .pantsColorHex) ?? "#212121"
+        self.isAnimal = try container.decodeIfPresent(Bool.self, forKey: .isAnimal) ?? false
+        self.animalType = try container.decodeIfPresent(String.self, forKey: .animalType) ?? "cat"
+        self.eyeColorHex = try container.decodeIfPresent(String.self, forKey: .eyeColorHex) ?? "#2ECC71"
+    }
+    
+    // Varsayılan 3D İnsan Figürü (Şık Kapüşonlu Sweatshirt)
+    static let defaultFigurineTraits = Avatar3DTraits(
+        gender: "male",
+        skinColorHex: "#F5D0A9",
+        hairColorHex: "#3D2314",
+        hairStyle: "wavy",
+        hasBeard: false,
+        hasMustache: false,
+        beardColorHex: "#3D2314",
+        hasGlasses: false,
+        hasEyelashes: false,
+        outfitType: "hoodie",
+        shirtColorHex: "#FF6D00",
+        secondaryColorHex: "#FFFFFF",
+        pantsColorHex: "#212121",
+        isAnimal: false,
+        animalType: "human",
+        eyeColorHex: "#2C3E50"
+    )
+    
+    // Varsayılan Sevimli 3D Kedi Figürü (Sarman / Zümrüt Gözlü)
+    static let defaultCatTraits = Avatar3DTraits(
+        gender: "female",
+        skinColorHex: "#E67E22",
+        hairColorHex: "#D35400",
+        hairStyle: "short",
+        hasBeard: false,
+        hasMustache: false,
+        beardColorHex: "#D35400",
+        hasGlasses: false,
+        hasEyelashes: false,
+        outfitType: "collar",
+        shirtColorHex: "#E74C3C",
+        secondaryColorHex: "#FFF5E6",
+        pantsColorHex: "#E67E22",
+        isAnimal: true,
+        animalType: "cat",
+        eyeColorHex: "#2ECC71"
+    )
     
     // Varsayılan Meme Atı Özellikleri
     static let defaultHorseTraits = Avatar3DTraits(
@@ -43,7 +140,8 @@ struct Avatar3DTraits: Codable, Hashable {
         secondaryColorHex: "#E0E0E0",
         pantsColorHex: "#A05A2C",
         isAnimal: true,
-        animalType: "horse"
+        animalType: "horse",
+        eyeColorHex: "#000000"
     )
 }
 
@@ -54,7 +152,7 @@ struct CustomCharacter: Identifiable, Codable, Hashable {
     var isBuiltIn: Bool = false
     var builtInAsset: String? = nil
     var style: CharacterStyle = .pixarFigurine
-    var traits: Avatar3DTraits = .defaultHorseTraits
+    var traits: Avatar3DTraits = .defaultFigurineTraits
     var createdDate: Date = Date()
     
     var uiImage: UIImage? {
@@ -81,18 +179,40 @@ class CharacterManager: ObservableObject {
     
     @MainActor
     private init() {
+        let defaultFiguMe = CustomCharacter(
+            id: UUID(),
+            name: "FiguMe (3D)",
+            imageFileName: nil,
+            isBuiltIn: false,
+            builtInAsset: nil,
+            style: .pixarFigurine,
+            traits: .defaultFigurineTraits,
+            createdDate: Date()
+        )
+        let defaultCat = CustomCharacter(
+            id: UUID(),
+            name: "Pamuk (Kedi 🐱)",
+            imageFileName: nil,
+            isBuiltIn: false,
+            builtInAsset: nil,
+            style: .cutePet,
+            traits: .defaultCatTraits,
+            createdDate: Date()
+        )
         let defaultHorse = CustomCharacter(
             id: UUID(),
             name: "Havuzlu At (3D)",
             imageFileName: nil,
             isBuiltIn: true,
             builtInAsset: "FiguMe",
-            style: .pixarFigurine,
+            style: .meme,
             traits: .defaultHorseTraits,
             createdDate: Date()
         )
-        self.activeCharacter = defaultHorse
-        self.characters = [defaultHorse]
+        
+        // Başlangıçta at yerine 3D FiguMe aktif gelir
+        self.activeCharacter = defaultFiguMe
+        self.characters = [defaultFiguMe, defaultCat, defaultHorse]
         
         loadSavedCharacters()
     }
@@ -109,7 +229,12 @@ class CharacterManager: ObservableObject {
             }
         }
         
-        let defaultName = traits.gender == "female" ? "Arkadaşım (3D Kadın)" : "Arkadaşım (3D Erkek)"
+        let defaultName: String
+        if traits.isAnimal {
+            defaultName = traits.animalType == "cat" ? "Kedim (3D 🐱)" : "Evcil Hayvanım (3D 🐾)"
+        } else {
+            defaultName = traits.gender == "female" ? "Arkadaşım (3D Kadın)" : "Arkadaşım (3D Erkek)"
+        }
         let newChar = CustomCharacter(
             id: UUID(),
             name: name.isEmpty ? defaultName : name,

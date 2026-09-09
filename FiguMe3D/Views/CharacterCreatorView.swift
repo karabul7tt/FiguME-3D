@@ -10,6 +10,7 @@ struct CharacterCreatorView: View {
     @State private var showCamera: Bool = false
     @State private var characterName: String = ""
     @State private var selectedStyle: CharacterStyle = .pixarFigurine
+    @State private var isCatMode: Bool = false
     
     @State private var extractedTraits = Avatar3DTraits(
         gender: "male",
@@ -21,10 +22,13 @@ struct CharacterCreatorView: View {
         beardColorHex: "#3D2314",
         hasGlasses: false,
         hasEyelashes: false,
-        outfitType: "tshirt",
-        shirtColorHex: "#1E88E5",
+        outfitType: "hoodie",
+        shirtColorHex: "#FF6D00",
         secondaryColorHex: "#FFFFFF",
-        pantsColorHex: "#212121"
+        pantsColorHex: "#212121",
+        isAnimal: false,
+        animalType: "human",
+        eyeColorHex: "#2ECC71"
     )
     
     @State private var isProcessing: Bool = false
@@ -32,10 +36,10 @@ struct CharacterCreatorView: View {
     @State private var analysisSuccessBadge: String? = nil
     
     let outfitOptions = [
-        ("tshirt", "👕 Tişört"),
-        ("hoodie", "🧥 Hoodie"),
-        ("shirt", "👔 Gömlek"),
-        ("suit", "🤵 Takım")
+        ("hoodie", "🧥 Hoodie (Sweatshirt Şapkalı)"),
+        ("shirt", "👔 Gömlek (3D İncili Düğmeli)"),
+        ("tshirt", "👕 Tişört (Kısa Kol & Yaka)"),
+        ("suit", "🤵 Takım (Düğmeli & Mendilli)")
     ]
     
     let hairOptions = [
@@ -45,6 +49,29 @@ struct CharacterCreatorView: View {
         ("long", "👩‍🦰 Uzun"),
         ("ponytail", "🎀 Topuz"),
         ("bald", "👨‍🦲 Kel/Tıraşlı")
+    ]
+    
+    // Kedi Kürk Paleti
+    let catFurColors = [
+        ("#E67E22", "Sarman Turuncu"),
+        ("#222226", "Gece Siyahı"),
+        ("#FFFFFF", "Kar Beyazı"),
+        ("#7F8C8D", "Duman Grisi"),
+        ("#D2B48C", "Sütlü Kahve / Siyam"),
+        ("#F39C12", "Altın Sarısı")
+    ]
+    
+    // Kedi Göz Renkleri
+    let catEyeColors = [
+        ("#2ECC71", "🟢 Zümrüt Yeşili"),
+        ("#F1C40F", "🟡 Altın Kehribar"),
+        ("#3498DB", "🔵 Safir Mavisi"),
+        ("#E67E22", "🟠 Bakır / Kahve")
+    ]
+    
+    // Kedi Tasma Renkleri
+    let catCollarColors = [
+        "#E74C3C", "#E67E22", "#3498DB", "#E91E63", "#9B59B6", "#212121"
     ]
     
     var body: some View {
@@ -57,17 +84,67 @@ struct CharacterCreatorView: View {
                     VStack(spacing: 16) {
                         // Başlık
                         VStack(spacing: 4) {
-                            Text("🎨 3D FiguMe Stüdyosu")
+                            Text("🎨 3D FiguMe & Pet Stüdyosu")
                                 .font(.system(size: 20, weight: .heavy, design: .rounded))
                                 .foregroundColor(Color(red: 0.35, green: 0.2, blue: 0.1))
                             
-                            Text("Kamerayla fotoğraf çek; saç şekli, sakal, bıyık ve kıyafet rengin otomatik olarak 1'e 1 3D figürüne kopyalansın!")
+                            Text("İster kendini ister sevimli kedini çek! Saç, kıyafet düğmeleri, kapüşon şapkası veya kedi kürk/göz rengin 1'e 1 3D modele aktarılsın!")
                                 .font(.system(size: 12, weight: .medium, design: .rounded))
                                 .foregroundColor(Color(red: 0.5, green: 0.35, blue: 0.25))
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 16)
                         }
                         .padding(.top, 6)
+                        
+                        // Model Türü Seçici (İnsan vs. Kedi)
+                        HStack(spacing: 10) {
+                            Button {
+                                isCatMode = false
+                                extractedTraits.isAnimal = false
+                                extractedTraits.animalType = "human"
+                                selectedStyle = .pixarFigurine
+                                if characterName.contains("Kedi") || characterName.contains("Pamuk") {
+                                    characterName = ""
+                                }
+                                HapticsManager.shared.select()
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "person.crop.circle.fill")
+                                    Text("👤 3D İnsan Figürü")
+                                }
+                                .font(.system(size: 12, weight: .bold, design: .rounded))
+                                .foregroundColor(!isCatMode ? .white : Color(red: 0.35, green: 0.2, blue: 0.1))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 9)
+                                .background(!isCatMode ? LinearGradient(colors: [.orange, Color(red: 1.0, green: 0.45, blue: 0.2)], startPoint: .leading, endPoint: .trailing) : LinearGradient(colors: [.white, .white], startPoint: .leading, endPoint: .trailing))
+                                .cornerRadius(14)
+                                .shadow(color: Color.black.opacity(0.06), radius: 3)
+                            }
+                            
+                            Button {
+                                isCatMode = true
+                                extractedTraits.isAnimal = true
+                                extractedTraits.animalType = "cat"
+                                selectedStyle = .cutePet
+                                if characterName.isEmpty || characterName.contains("Arkadaşım") {
+                                    characterName = "Pamuk (Kedi 🐱)"
+                                }
+                                HapticsManager.shared.select()
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Text("🐱")
+                                    Text("3D Kedi & Pet")
+                                }
+                                .font(.system(size: 12, weight: .bold, design: .rounded))
+                                .foregroundColor(isCatMode ? .white : Color(red: 0.35, green: 0.2, blue: 0.1))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 9)
+                                .background(isCatMode ? LinearGradient(colors: [Color.purple, Color(red: 0.7, green: 0.3, blue: 0.9)], startPoint: .leading, endPoint: .trailing) : LinearGradient(colors: [.white, .white], startPoint: .leading, endPoint: .trailing))
+                                .cornerRadius(14)
+                                .shadow(color: Color.black.opacity(0.06), radius: 3)
+                            }
+                        }
+                        .padding(.horizontal, 20)
                         
                         // Kamera Çek & Galeri Seç Butonları
                         HStack(spacing: 12) {
@@ -76,15 +153,15 @@ struct CharacterCreatorView: View {
                             } label: {
                                 HStack(spacing: 6) {
                                     Image(systemName: "camera.fill")
-                                    Text("Fotoğraf Çek 📸")
+                                    Text(isCatMode ? "Kedini Çek 📸" : "Fotoğraf Çek 📸")
                                 }
                                 .font(.system(size: 13, weight: .bold, design: .rounded))
                                 .foregroundColor(.white)
                                 .padding(.vertical, 11)
                                 .padding(.horizontal, 16)
-                                .background(Color.orange)
+                                .background(isCatMode ? Color.purple : Color.orange)
                                 .cornerRadius(16)
-                                .shadow(color: Color.orange.opacity(0.35), radius: 6, y: 3)
+                                .shadow(color: (isCatMode ? Color.purple : Color.orange).opacity(0.35), radius: 6, y: 3)
                             }
                             
                             PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
@@ -115,10 +192,10 @@ struct CharacterCreatorView: View {
                                         .shadow(radius: 4)
                                 } else {
                                     VStack(spacing: 6) {
-                                        Image(systemName: "person.crop.circle.badge.camera.fill")
+                                        Image(systemName: isCatMode ? "pawprint.fill" : "person.crop.circle.badge.camera.fill")
                                             .font(.system(size: 36))
-                                            .foregroundColor(.orange.opacity(0.7))
-                                        Text("Fotoğraf Çek")
+                                            .foregroundColor((isCatMode ? Color.purple : Color.orange).opacity(0.7))
+                                        Text(isCatMode ? "Kedi Fotoğrafı" : "Fotoğraf Çek")
                                             .font(.system(size: 11, weight: .bold, design: .rounded))
                                             .foregroundColor(.gray)
                                     }
@@ -128,7 +205,7 @@ struct CharacterCreatorView: View {
                                 }
                             }
                             
-                            // 3D FiguMe Figür Modeli
+                            // Canlı 3D Model (İnsan veya Kedi)
                             VStack(spacing: 4) {
                                 Roblox3DSceneView(
                                     gameState: GameState(),
@@ -142,9 +219,9 @@ struct CharacterCreatorView: View {
                                 .cornerRadius(18)
                                 .shadow(color: Color.orange.opacity(0.15), radius: 6)
                                 
-                                Text(extractedTraits.gender == "female" ? "3D Kadın Figürü 👩✨" : "3D Erkek Figürü 👨✨")
+                                Text(isCatMode ? "3D Sevimli Kedi Figürü 🐱✨" : (extractedTraits.gender == "female" ? "3D Kadın Figürü 👩✨" : "3D Erkek Figürü 👨✨"))
                                     .font(.system(size: 10, weight: .bold, design: .rounded))
-                                    .foregroundColor(.orange)
+                                    .foregroundColor(isCatMode ? .purple : .orange)
                             }
                         }
                         .padding(.horizontal, 20)
@@ -164,163 +241,90 @@ struct CharacterCreatorView: View {
                             .cornerRadius(12)
                         }
                         
-                        // Cinsiyet Seçimi
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Cinsiyet Modeli:")
-                                .font(.system(size: 12, weight: .bold, design: .rounded))
-                                .foregroundColor(Color(red: 0.35, green: 0.2, blue: 0.1))
-                            
-                            HStack(spacing: 12) {
-                                Button {
-                                    extractedTraits.gender = "male"
-                                    extractedTraits.hasEyelashes = false
-                                    if extractedTraits.hairStyle == "long" { extractedTraits.hairStyle = "wavy" }
-                                    HapticsManager.shared.select()
-                                } label: {
-                                    HStack {
-                                        Text("👨 Erkek Modeli")
-                                    }
+                        if isCatMode {
+                            // ==========================================
+                            // 🐾 KEDİ ÖZELLEŞTİRME KONTROLLERİ
+                            // ==========================================
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("Kedi Özellikleri & Kürk Rengi:")
                                     .font(.system(size: 12, weight: .bold, design: .rounded))
-                                    .foregroundColor(extractedTraits.gender == "male" ? .white : Color(red: 0.3, green: 0.2, blue: 0.1))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 8)
-                                    .background(extractedTraits.gender == "male" ? Color.blue : Color.white)
-                                    .cornerRadius(12)
-                                }
+                                    .foregroundColor(Color(red: 0.35, green: 0.2, blue: 0.1))
                                 
-                                Button {
-                                    extractedTraits.gender = "female"
-                                    extractedTraits.hasBeard = false
-                                    extractedTraits.hasMustache = false
-                                    extractedTraits.hasEyelashes = true
-                                    extractedTraits.hairStyle = "long"
-                                    HapticsManager.shared.select()
-                                } label: {
-                                    HStack {
-                                        Text("👩 Kadın Modeli")
-                                    }
-                                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                                    .foregroundColor(extractedTraits.gender == "female" ? .white : Color(red: 0.3, green: 0.2, blue: 0.1))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 8)
-                                    .background(extractedTraits.gender == "female" ? Color.pink : Color.white)
-                                    .cornerRadius(12)
-                                }
-                            }
-                        }
-                        .padding(.horizontal, 24)
-                        
-                        // Saç Modeli Seçimi
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Saç Kesimi & Modeli:")
-                                .font(.system(size: 12, weight: .bold, design: .rounded))
-                                .foregroundColor(Color(red: 0.35, green: 0.2, blue: 0.1))
-                            
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 6) {
-                                    ForEach(hairOptions, id: \.0) { opt in
-                                        Button {
-                                            extractedTraits.hairStyle = opt.0
-                                            HapticsManager.shared.select()
-                                        } label: {
-                                            Text(opt.1)
-                                                .font(.system(size: 11, weight: .bold, design: .rounded))
-                                                .foregroundColor(extractedTraits.hairStyle == opt.0 ? .white : Color(red: 0.3, green: 0.2, blue: 0.1))
-                                                .padding(.horizontal, 10)
-                                                .padding(.vertical, 6)
-                                                .background(extractedTraits.hairStyle == opt.0 ? Color.orange : Color.white)
-                                                .cornerRadius(10)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        .padding(.horizontal, 24)
-                        
-                        // Kıyafet ve Fiziksel Ayarlar
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Kıyafet ve Detaylar:")
-                                .font(.system(size: 12, weight: .bold, design: .rounded))
-                                .foregroundColor(Color(red: 0.35, green: 0.2, blue: 0.1))
-                            
-                            VStack(spacing: 8) {
-                                // Kıyafet Türü
-                                HStack {
-                                    Text("Tarz:")
+                                // Kürk Rengi Seçici
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Text("Kürk Rengi:")
                                         .font(.system(size: 11, weight: .bold, design: .rounded))
                                         .foregroundColor(Color(red: 0.3, green: 0.2, blue: 0.1))
                                     
                                     ScrollView(.horizontal, showsIndicators: false) {
-                                        HStack(spacing: 6) {
-                                            ForEach(outfitOptions, id: \.0) { opt in
+                                        HStack(spacing: 8) {
+                                            ForEach(catFurColors, id: \.0) { colorHex, name in
                                                 Button {
-                                                    extractedTraits.outfitType = opt.0
+                                                    extractedTraits.hairColorHex = colorHex
+                                                    extractedTraits.skinColorHex = colorHex
+                                                    extractedTraits.pantsColorHex = colorHex
                                                     HapticsManager.shared.select()
                                                 } label: {
-                                                    Text(opt.1)
-                                                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                                                        .foregroundColor(extractedTraits.outfitType == opt.0 ? .white : Color(red: 0.3, green: 0.2, blue: 0.1))
-                                                        .padding(.horizontal, 10)
-                                                        .padding(.vertical, 6)
-                                                        .background(extractedTraits.outfitType == opt.0 ? Color.orange : Color(red: 0.95, green: 0.95, blue: 0.95))
-                                                        .cornerRadius(10)
+                                                    HStack(spacing: 4) {
+                                                        Circle()
+                                                            .fill(Color(uiColor: UIColor.fromHex(colorHex)))
+                                                            .frame(width: 16, height: 16)
+                                                            .overlay(Circle().stroke(Color.gray.opacity(0.4), lineWidth: 1))
+                                                        Text(name)
+                                                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                                                    }
+                                                    .foregroundColor(extractedTraits.hairColorHex.uppercased() == colorHex.uppercased() ? .white : Color(red: 0.3, green: 0.2, blue: 0.1))
+                                                    .padding(.horizontal, 10)
+                                                    .padding(.vertical, 6)
+                                                    .background(extractedTraits.hairColorHex.uppercased() == colorHex.uppercased() ? Color.purple : Color.white)
+                                                    .cornerRadius(10)
+                                                    .shadow(color: Color.black.opacity(0.04), radius: 2)
                                                 }
                                             }
                                         }
                                     }
                                 }
-                                .padding(8)
-                                .background(Color.white)
-                                .cornerRadius(12)
                                 
-                                // Sakal & Bıyık Kontrolleri
-                                if extractedTraits.gender == "male" {
+                                // Göz Rengi Seçici
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Text("Göz Rengi:")
+                                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                                        .foregroundColor(Color(red: 0.3, green: 0.2, blue: 0.1))
+                                    
                                     HStack(spacing: 8) {
-                                        Toggle(isOn: $extractedTraits.hasMustache) {
-                                            Text("👨 Bıyık")
-                                                .font(.system(size: 11, weight: .bold, design: .rounded))
-                                                .foregroundColor(Color(red: 0.25, green: 0.15, blue: 0.1))
+                                        ForEach(catEyeColors, id: \.0) { hex, label in
+                                            Button {
+                                                extractedTraits.eyeColorHex = hex
+                                                HapticsManager.shared.select()
+                                            } label: {
+                                                Text(label)
+                                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                                    .foregroundColor(extractedTraits.eyeColorHex.uppercased() == hex.uppercased() ? .white : Color(red: 0.3, green: 0.2, blue: 0.1))
+                                                    .padding(.horizontal, 8)
+                                                    .padding(.vertical, 6)
+                                                    .background(extractedTraits.eyeColorHex.uppercased() == hex.uppercased() ? Color.purple : Color.white)
+                                                    .cornerRadius(10)
+                                            }
                                         }
-                                        .padding(8)
-                                        .background(Color.white)
-                                        .cornerRadius(12)
-                                        
-                                        Toggle(isOn: $extractedTraits.hasBeard) {
-                                            Text("🧔 Sakal")
-                                                .font(.system(size: 11, weight: .bold, design: .rounded))
-                                                .foregroundColor(Color(red: 0.25, green: 0.15, blue: 0.1))
-                                        }
-                                        .padding(8)
-                                        .background(Color.white)
-                                        .cornerRadius(12)
                                     }
                                 }
                                 
-                                Toggle(isOn: $extractedTraits.hasGlasses) {
-                                    Text("👓 3D Gözlük")
-                                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                                        .foregroundColor(Color(red: 0.25, green: 0.15, blue: 0.1))
-                                }
-                                .padding(8)
-                                .background(Color.white)
-                                .cornerRadius(12)
-                                
-                                // Kıyafet Rengi Paleti
+                                // Tasma Rengi & Altın Zil
                                 HStack {
-                                    Text("Kıyafet Rengi:")
+                                    Text("Tasma Rengi:")
                                         .font(.system(size: 11, weight: .bold, design: .rounded))
-                                        .foregroundColor(Color(red: 0.25, green: 0.15, blue: 0.1))
+                                        .foregroundColor(Color(red: 0.3, green: 0.2, blue: 0.1))
                                     Spacer()
                                     HStack(spacing: 6) {
-                                        ForEach(["#1E88E5", "#E65100", "#43A047", "#D81B60", "#212121", "#F5F5F5", "#8E24AA", "#FFD600"], id: \.self) { colorHex in
+                                        ForEach(catCollarColors, id: \.self) { cHex in
                                             Circle()
-                                                .fill(Color(uiColor: UIColor.fromHex(colorHex)))
+                                                .fill(Color(uiColor: UIColor.fromHex(cHex)))
                                                 .frame(width: 22, height: 22)
                                                 .overlay(
-                                                    Circle().stroke(Color.black, lineWidth: extractedTraits.shirtColorHex.uppercased() == colorHex.uppercased() ? 2.5 : 0)
+                                                    Circle().stroke(Color.black, lineWidth: extractedTraits.shirtColorHex.uppercased() == cHex.uppercased() ? 2.5 : 0)
                                                 )
                                                 .onTapGesture {
-                                                    extractedTraits.shirtColorHex = colorHex
+                                                    extractedTraits.shirtColorHex = cHex
                                                 }
                                         }
                                     }
@@ -329,16 +333,187 @@ struct CharacterCreatorView: View {
                                 .background(Color.white)
                                 .cornerRadius(12)
                             }
+                            .padding(.horizontal, 24)
+                        } else {
+                            // ==========================================
+                            // 👤 İNSAN ÖZELLEŞTİRME KONTROLLERİ
+                            // ==========================================
+                            // Cinsiyet Seçimi
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("Cinsiyet Modeli:")
+                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .foregroundColor(Color(red: 0.35, green: 0.2, blue: 0.1))
+                                
+                                HStack(spacing: 12) {
+                                    Button {
+                                        extractedTraits.gender = "male"
+                                        extractedTraits.hasEyelashes = false
+                                        if extractedTraits.hairStyle == "long" { extractedTraits.hairStyle = "wavy" }
+                                        HapticsManager.shared.select()
+                                    } label: {
+                                        HStack {
+                                            Text("👨 Erkek Modeli")
+                                        }
+                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .foregroundColor(extractedTraits.gender == "male" ? .white : Color(red: 0.3, green: 0.2, blue: 0.1))
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 8)
+                                        .background(extractedTraits.gender == "male" ? Color.blue : Color.white)
+                                        .cornerRadius(12)
+                                    }
+                                    
+                                    Button {
+                                        extractedTraits.gender = "female"
+                                        extractedTraits.hasBeard = false
+                                        extractedTraits.hasMustache = false
+                                        extractedTraits.hasEyelashes = true
+                                        extractedTraits.hairStyle = "long"
+                                        HapticsManager.shared.select()
+                                    } label: {
+                                        HStack {
+                                            Text("👩 Kadın Modeli")
+                                        }
+                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .foregroundColor(extractedTraits.gender == "female" ? .white : Color(red: 0.3, green: 0.2, blue: 0.1))
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 8)
+                                        .background(extractedTraits.gender == "female" ? Color.pink : Color.white)
+                                        .cornerRadius(12)
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 24)
+                            
+                            // Saç Modeli Seçimi
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("Saç Kesimi & Modeli:")
+                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .foregroundColor(Color(red: 0.35, green: 0.2, blue: 0.1))
+                                
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    HStack(spacing: 6) {
+                                        ForEach(hairOptions, id: \.0) { opt in
+                                            Button {
+                                                extractedTraits.hairStyle = opt.0
+                                                HapticsManager.shared.select()
+                                            } label: {
+                                                Text(opt.1)
+                                                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                                                    .foregroundColor(extractedTraits.hairStyle == opt.0 ? .white : Color(red: 0.3, green: 0.2, blue: 0.1))
+                                                    .padding(.horizontal, 10)
+                                                    .padding(.vertical, 6)
+                                                    .background(extractedTraits.hairStyle == opt.0 ? Color.orange : Color.white)
+                                                    .cornerRadius(10)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 24)
+                            
+                            // Kıyafet ve Fiziksel Ayarlar
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Kıyafet ve Belirgin Detaylar:")
+                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .foregroundColor(Color(red: 0.35, green: 0.2, blue: 0.1))
+                                
+                                VStack(spacing: 8) {
+                                    // Kıyafet Türü (Hoodie Şapkası, Gömlek Düğmeleri vb.)
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Text("Kıyafet Modeli:")
+                                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                                            .foregroundColor(Color(red: 0.3, green: 0.2, blue: 0.1))
+                                        
+                                        ScrollView(.horizontal, showsIndicators: false) {
+                                            HStack(spacing: 6) {
+                                                ForEach(outfitOptions, id: \.0) { opt in
+                                                    Button {
+                                                        extractedTraits.outfitType = opt.0
+                                                        HapticsManager.shared.select()
+                                                    } label: {
+                                                        Text(opt.1)
+                                                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                                                            .foregroundColor(extractedTraits.outfitType == opt.0 ? .white : Color(red: 0.3, green: 0.2, blue: 0.1))
+                                                            .padding(.horizontal, 10)
+                                                            .padding(.vertical, 6)
+                                                            .background(extractedTraits.outfitType == opt.0 ? Color.orange : Color(red: 0.95, green: 0.95, blue: 0.95))
+                                                            .cornerRadius(10)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    .padding(8)
+                                    .background(Color.white)
+                                    .cornerRadius(12)
+                                    
+                                    // Sakal & Bıyık Kontrolleri
+                                    if extractedTraits.gender == "male" {
+                                        HStack(spacing: 8) {
+                                            Toggle(isOn: $extractedTraits.hasMustache) {
+                                                Text("👨 Bıyık")
+                                                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                                                    .foregroundColor(Color(red: 0.25, green: 0.15, blue: 0.1))
+                                            }
+                                            .padding(8)
+                                            .background(Color.white)
+                                            .cornerRadius(12)
+                                            
+                                            Toggle(isOn: $extractedTraits.hasBeard) {
+                                                Text("🧔 Sakal")
+                                                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                                                    .foregroundColor(Color(red: 0.25, green: 0.15, blue: 0.1))
+                                            }
+                                            .padding(8)
+                                            .background(Color.white)
+                                            .cornerRadius(12)
+                                        }
+                                    }
+                                    
+                                    Toggle(isOn: $extractedTraits.hasGlasses) {
+                                        Text("👓 3D Gözlük")
+                                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                                            .foregroundColor(Color(red: 0.25, green: 0.15, blue: 0.1))
+                                    }
+                                    .padding(8)
+                                    .background(Color.white)
+                                    .cornerRadius(12)
+                                    
+                                    // Kıyafet Rengi Paleti
+                                    HStack {
+                                        Text("Kıyafet Rengi:")
+                                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                                            .foregroundColor(Color(red: 0.25, green: 0.15, blue: 0.1))
+                                        Spacer()
+                                        HStack(spacing: 6) {
+                                            ForEach(["#FF6D00", "#1E88E5", "#43A047", "#D81B60", "#212121", "#F5F5F5", "#8E24AA", "#FFD600"], id: \.self) { colorHex in
+                                                Circle()
+                                                    .fill(Color(uiColor: UIColor.fromHex(colorHex)))
+                                                    .frame(width: 22, height: 22)
+                                                    .overlay(
+                                                        Circle().stroke(Color.black, lineWidth: extractedTraits.shirtColorHex.uppercased() == colorHex.uppercased() ? 2.5 : 0)
+                                                    )
+                                                    .onTapGesture {
+                                                        extractedTraits.shirtColorHex = colorHex
+                                                    }
+                                            }
+                                        }
+                                    }
+                                    .padding(8)
+                                    .background(Color.white)
+                                    .cornerRadius(12)
+                                }
+                            }
+                            .padding(.horizontal, 24)
                         }
-                        .padding(.horizontal, 24)
                         
                         // İsim Girişi
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("Karakter İsmi:")
+                            Text(isCatMode ? "Kedi İsmi:" : "Karakter İsmi:")
                                 .font(.system(size: 12, weight: .bold, design: .rounded))
                                 .foregroundColor(Color(red: 0.35, green: 0.2, blue: 0.1))
                             
-                            TextField("Örn: Mehmet, Ayşe, Can...", text: $characterName)
+                            TextField(isCatMode ? "Örn: Pamuk, Duman, Minnoş, Zeytin..." : "Örn: Mehmet, Ayşe, Can...", text: $characterName)
                                 .padding(10)
                                 .background(Color.white)
                                 .cornerRadius(14)
@@ -357,16 +532,16 @@ struct CharacterCreatorView: View {
                                         .padding(.trailing, 6)
                                     Text(processingStatus)
                                 } else {
-                                    Text("🚀 3D Figürü Oyuna Aktar! ✨")
+                                    Text(isCatMode ? "🚀 3D Kediyi Oyuna Aktar! 🐾" : "🚀 3D Figürü Oyuna Aktar! ✨")
                                 }
                             }
                             .font(.system(size: 14, weight: .heavy, design: .rounded))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
-                            .background(Color.orange)
+                            .background(isCatMode ? LinearGradient(colors: [Color.purple, Color(red: 0.8, green: 0.3, blue: 0.9)], startPoint: .leading, endPoint: .trailing) : LinearGradient(colors: [.orange, Color(red: 1.0, green: 0.45, blue: 0.2)], startPoint: .leading, endPoint: .trailing))
                             .cornerRadius(20)
-                            .shadow(color: Color.orange.opacity(0.35), radius: 8, y: 4)
+                            .shadow(color: (isCatMode ? Color.purple : Color.orange).opacity(0.35), radius: 8, y: 4)
                         }
                         .disabled(isProcessing)
                         .padding(.horizontal, 24)
@@ -415,27 +590,48 @@ struct CharacterCreatorView: View {
             self.extractedTraits = traits
             self.isProcessing = false
             
-            var features: [String] = []
-            if traits.hasMustache { features.append("Bıyık") }
-            if traits.hasBeard { features.append("Sakal") }
-            if traits.hairStyle == "wavy" { features.append("Dalgalı Saç") }
-            else if traits.hairStyle == "long" { features.append("Uzun Saç") }
-            else if traits.hairStyle == "bald" { features.append("Tıraşlı") }
-            features.append(traits.outfitType.capitalized)
-            
-            self.analysisSuccessBadge = "Algılandı: " + features.joined(separator: ", ")
+            if traits.isAnimal && traits.animalType == "cat" {
+                self.isCatMode = true
+                self.selectedStyle = .cutePet
+                if self.characterName.isEmpty {
+                    self.characterName = "Kedim (3D 🐱)"
+                }
+                self.analysisSuccessBadge = "🐾 Sevimli Kedi Algılandı! Kürk rengi ve gözler 3D modele aktarıldı."
+                SoundEffectsSynthesizer.shared.playMeow()
+            } else {
+                self.isCatMode = false
+                self.selectedStyle = .pixarFigurine
+                var features: [String] = []
+                if traits.hasMustache { features.append("Bıyık") }
+                if traits.hasBeard { features.append("Sakal") }
+                if traits.hasGlasses { features.append("Gözlük") }
+                if traits.hairStyle == "wavy" { features.append("Dalgalı Saç") }
+                else if traits.hairStyle == "long" { features.append("Uzun Saç") }
+                else if traits.hairStyle == "bald" { features.append("Tıraşlı") }
+                features.append(traits.outfitType.capitalized)
+                
+                self.analysisSuccessBadge = "👤 3D Figür Algılandı: " + features.joined(separator: ", ")
+                SoundEffectsSynthesizer.shared.playChime()
+            }
             HapticsManager.shared.success()
         }
     }
     
     private func createCharacter() {
-        let defaultName = extractedTraits.gender == "female" ? "Arkadaşım (3D Kadın)" : "Arkadaşım (3D Erkek)"
+        let defaultName: String
+        if isCatMode || extractedTraits.isAnimal {
+            defaultName = "Kedim (3D 🐱)"
+        } else {
+            defaultName = extractedTraits.gender == "female" ? "Arkadaşım (3D Kadın)" : "Arkadaşım (3D Erkek)"
+        }
+        
         characterManager.addCharacter(
             name: characterName.isEmpty ? defaultName : characterName,
             image: selectedImage,
             traits: extractedTraits,
-            style: .pixarFigurine
+            style: isCatMode ? .cutePet : .pixarFigurine
         )
         dismiss()
     }
 }
+
