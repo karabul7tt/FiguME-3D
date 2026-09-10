@@ -28,6 +28,8 @@
 	<string>Albümünüzden arkadaşlarınızın fotoğrafını seçip 3D FiguMe karakterine dönüştürmek için galeri izni gerekiyor.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>FiguMe söylediklerinizi dinleyip sevimli sesiyle tekrar edebilmek için mikrofon izni istiyor.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>FiguMe söylediğiniz Türkçe komutları ve kelimeleri anlayıp akıllı tepkiler verebilmek için ses tanıma izni istiyor.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>FiguMe ile çektiğiniz fotoğrafları albümünüze kaydetmek için galeri izni istiyor.</string>
 	<key>UIApplicationSceneManifest</key>

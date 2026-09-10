@@ -19,17 +19,38 @@ class AvatarFeatureExtractor {
             let width = CGFloat(cgImage.width)
             let height = CGFloat(cgImage.height)
             
-            // 2. Vision İnsan Segmentasyonu, Yüz Landmark & Hayvan Tespiti
+            // EXIF Yönünü Ayarla (Selfie, Yan veya Ters Çekimleri Düzelt)
+            var orientation: CGImagePropertyOrientation = .up
+            switch image.imageOrientation {
+            case .up: orientation = .up
+            case .down: orientation = .down
+            case .left: orientation = .left
+            case .right: orientation = .right
+            case .upMirrored: orientation = .upMirrored
+            case .downMirrored: orientation = .downMirrored
+            case .leftMirrored: orientation = .leftMirrored
+            case .rightMirrored: orientation = .rightMirrored
+            @unknown default: orientation = .up
+            }
+            
+            // 2. Vision İnsan Segmentasyonu, Yüz Landmark, Hayvan & Vücut Duruşu Tespiti
             let landmarksRequest = VNDetectFaceLandmarksRequest()
             landmarksRequest.revision = VNDetectFaceLandmarksRequestRevision3
             
             let segmentationRequest = VNGeneratePersonSegmentationRequest()
-            segmentationRequest.qualityLevel = .accurate // Yüksek hassasiyetli kişi maskesi
+            segmentationRequest.qualityLevel = .accurate
             
             let animalRequest = VNRecognizeAnimalsRequest()
+            let bodyPoseRequest = VNDetectHumanBodyPoseRequest()
             
-            let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
-            try? handler.perform([landmarksRequest, segmentationRequest, animalRequest])
+            let handler = VNImageRequestHandler(cgImage: cgImage, orientation: orientation, options: [:])
+            try? handler.perform([landmarksRequest, segmentationRequest, animalRequest, bodyPoseRequest])
+            
+            // Fallback: Eğer yönlendirme kaynaklı tespit yapılamadıysa .up ile ikinci bir tarama dene
+            if landmarksRequest.results?.first == nil && (animalRequest.results?.isEmpty ?? true) && orientation != .up {
+                let fallbackHandler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
+                try? fallbackHandler.perform([landmarksRequest, segmentationRequest, animalRequest, bodyPoseRequest])
+            }
             
             // Kişi Maskesi (Arka Planı Ayırmak İçin)
             let maskPixelBuffer = segmentationRequest.results?.first?.pixelBuffer
@@ -292,18 +313,100 @@ class AvatarFeatureExtractor {
                 }
                 
                 // =========================================================================
-                // F) BİREBİR KIYAFET RENGİ VE TÜRÜ TESPİTİ (Dominant Renk Kümeleme)
+                // F) İNSAN İRİS / GÖZ RENGİ TESPİTİ (Yeşil, Mavi, Ela, Kahverengi)
                 // =========================================================================
-                let chestY = min(height - 50, faceRect.maxY + faceRect.height * 0.15)
-                let chestRect = CGRect(
-                    x: max(10, faceRect.midX - faceRect.width * 0.75),
-                    y: chestY,
-                    width: min(width - 20, faceRect.width * 1.5),
-                    height: min(150, height - chestY - 10)
-                )
+                if let leftEye = landmarks?.leftEye, let rightEye = landmarks?.rightEye {
+                    let leftEyePts = self.pointsInImage(leftEye.normalizedPoints, rect: faceRect)
+                    let rightEyePts = self.pointsInImage(rightEye.normalizedPoints, rect: faceRect)
+                    if let detectedEyeColor = self.extractHumanEyeColor(cgImage: cgImage, leftEyePts: leftEyePts, rightEyePts: rightEyePts) {
+                        traits.eyeColorHex = detectedEyeColor.toHex()
+                    }
+                }
                 
-                if let shirtColor = self.getDominantColorInRect(cgImage: cgImage, rect: chestRect, mask: maskPixelBuffer, filterSkinHex: traits.skinColorHex) {
-                    traits.shirtColorHex = shirtColor.toHex()
+                // =========================================================================
+                // G) ŞAPKA / BERE / KEP TESPİTİ
+                // =========================================================================
+                let (hasHat, hatColor) = self.detectHatAndColor(
+                    cgImage: cgImage,
+                    faceRect: faceRect,
+                    skinHex: traits.skinColorHex,
+                    hairHex: traits.hairColorHex,
+                    mask: maskPixelBuffer
+                )
+                if hasHat {
+                    traits.hasHat = true
+                    if let hc = hatColor {
+                        traits.hatColorHex = hc.toHex()
+                    }
+                }
+                
+                // =========================================================================
+                // H) BİREBİR KIYAFET RENGİ, TÜRÜ VE PANTOLON TESPİTİ (Vücut İskeleti & Kümeler)
+                // =========================================================================
+                var hasBodyPoseChest = false
+                
+                if let bodyObs = bodyPoseRequest.results?.first {
+                    let leftShoulder = try? bodyObs.recognizedPoint(.leftShoulder)
+                    let rightShoulder = try? bodyObs.recognizedPoint(.rightShoulder)
+                    let leftHip = try? bodyObs.recognizedPoint(.leftHip)
+                    let rightHip = try? bodyObs.recognizedPoint(.rightHip)
+                    let leftKnee = try? bodyObs.recognizedPoint(.leftKnee)
+                    let rightKnee = try? bodyObs.recognizedPoint(.rightKnee)
+                    
+                    // 1. Omuz-Kalça ile Gövde / Üst Kıyafet Taraması
+                    if let ls = leftShoulder, let rs = rightShoulder, ls.confidence > 0.25, rs.confidence > 0.25 {
+                        let minX = min(ls.location.x, rs.location.x) * width
+                        let maxX = max(ls.location.x, rs.location.x) * width
+                        let topY = (1.0 - max(ls.location.y, rs.location.y)) * height
+                        
+                        var bottomY = min(height - 10, topY + faceRect.height * 1.6)
+                        if let lh = leftHip, let rh = rightHip, lh.confidence > 0.25, rh.confidence > 0.25 {
+                            bottomY = (1.0 - min(lh.location.y, rh.location.y)) * height
+                        }
+                        
+                        let torsoRect = CGRect(x: max(5, minX - 15), y: topY, width: min(width - 10, (maxX - minX) + 30), height: max(30, bottomY - topY))
+                        if let accurateShirt = self.getDominantColorInRect(cgImage: cgImage, rect: torsoRect, mask: maskPixelBuffer, filterSkinHex: traits.skinColorHex) {
+                            traits.shirtColorHex = accurateShirt.toHex()
+                            hasBodyPoseChest = true
+                        }
+                    }
+                    
+                    // 2. Kalça-Diz ile Birebir Pantolon / Kot / Şort Rengi Tespiti
+                    if let lh = leftHip, let rh = rightHip, lh.confidence > 0.20, rh.confidence > 0.20 {
+                        let minX = min(lh.location.x, rh.location.x) * width
+                        let maxX = max(lh.location.x, rh.location.x) * width
+                        let hipY = (1.0 - min(lh.location.y, rh.location.y)) * height
+                        
+                        var legBottomY = min(height - 5, hipY + faceRect.height * 1.5)
+                        if let lk = leftKnee, let rk = rightKnee, lk.confidence > 0.20, rk.confidence > 0.20 {
+                            legBottomY = (1.0 - min(lk.location.y, rk.location.y)) * height
+                        }
+                        
+                        let pantsRect = CGRect(
+                            x: max(5, minX - 15),
+                            y: hipY,
+                            width: min(width - 10, (maxX - minX) + 30),
+                            height: max(25, legBottomY - hipY)
+                        )
+                        if let detectedPants = self.getDominantColorInRect(cgImage: cgImage, rect: pantsRect, mask: maskPixelBuffer, filterSkinHex: traits.skinColorHex) {
+                            traits.pantsColorHex = detectedPants.toHex()
+                        }
+                    }
+                }
+                
+                // Vücut iskeleti yetersizse klasik göğüs penceresinden renk al
+                if !hasBodyPoseChest {
+                    let chestY = min(height - 50, faceRect.maxY + faceRect.height * 0.15)
+                    let chestRect = CGRect(
+                        x: max(10, faceRect.midX - faceRect.width * 0.75),
+                        y: chestY,
+                        width: min(width - 20, faceRect.width * 1.5),
+                        height: min(150, height - chestY - 10)
+                    )
+                    
+                    if let shirtColor = self.getDominantColorInRect(cgImage: cgImage, rect: chestRect, mask: maskPixelBuffer, filterSkinHex: traits.skinColorHex) {
+                        traits.shirtColorHex = shirtColor.toHex()
+                    }
                 }
                 
                 // İkincil Kıyafet / Yaka Rengi Analizi
@@ -849,6 +952,164 @@ class AvatarFeatureExtractor {
             return UIColor(red: totalR / eyePixelCount, green: totalG / eyePixelCount, blue: totalB / eyePixelCount, alpha: 1.0)
         }
         return nil
+    }
+    
+    // =========================================================================
+    // İNSAN İRİS / GÖZ RENGİ TESPİTİ (Yeşil, Mavi, Ela, Kahverengi, Koyu)
+    // =========================================================================
+    private func extractHumanEyeColor(cgImage: CGImage, leftEyePts: [CGPoint], rightEyePts: [CGPoint]) -> UIColor? {
+        var eyeColors: [UIColor] = []
+        
+        for pts in [leftEyePts, rightEyePts] {
+            guard !pts.isEmpty else { continue }
+            let minX = pts.map { $0.x }.min() ?? 0
+            let maxX = pts.map { $0.x }.max() ?? 0
+            let minY = pts.map { $0.y }.min() ?? 0
+            let maxY = pts.map { $0.y }.max() ?? 0
+            
+            let eyeWidth = maxX - minX
+            let eyeHeight = maxY - minY
+            guard eyeWidth > 4 && eyeHeight > 2 else { continue }
+            
+            let centerRect = CGRect(
+                x: minX + eyeWidth * 0.25,
+                y: minY + eyeHeight * 0.15,
+                width: eyeWidth * 0.50,
+                height: eyeHeight * 0.70
+            )
+            
+            if let col = getIrisColorInRect(cgImage: cgImage, rect: centerRect) {
+                eyeColors.append(col)
+            }
+        }
+        
+        guard !eyeColors.isEmpty else { return nil }
+        
+        var tr: CGFloat = 0, tg: CGFloat = 0, tb: CGFloat = 0
+        for c in eyeColors {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+            c.getRed(&r, green: &g, blue: &b, alpha: nil)
+            tr += r; tg += g; tb += b
+        }
+        let count = CGFloat(eyeColors.count)
+        let avgColor = UIColor(red: tr / count, green: tg / count, blue: tb / count, alpha: 1.0)
+        
+        return snapToNaturalEyeColor(avgColor)
+    }
+    
+    private func getIrisColorInRect(cgImage: CGImage, rect: CGRect) -> UIColor? {
+        let width = cgImage.width
+        let height = cgImage.height
+        
+        let startX = max(0, min(width - 1, Int(rect.minX)))
+        let startY = max(0, min(height - 1, Int(rect.minY)))
+        let endX = max(startX + 1, min(width, Int(rect.maxX)))
+        let endY = max(startY + 1, min(height, Int(rect.maxY)))
+        
+        guard let dataProvider = cgImage.dataProvider,
+              let data = dataProvider.data,
+              let ptr = CFDataGetBytePtr(data) else { return nil }
+        
+        let bytesPerPixel = cgImage.bitsPerPixel / 8
+        let bytesPerRow = cgImage.bytesPerRow
+        let dataLength = CFDataGetLength(data)
+        
+        var totalR: CGFloat = 0, totalG: CGFloat = 0, totalB: CGFloat = 0
+        var count: CGFloat = 0
+        
+        for y in startY..<endY {
+            for x in startX..<endX {
+                let offset = y * bytesPerRow + x * bytesPerPixel
+                if offset + 2 < dataLength {
+                    let r = CGFloat(ptr[offset]) / 255.0
+                    let g = CGFloat(ptr[offset + 1]) / 255.0
+                    let b = CGFloat(ptr[offset + 2]) / 255.0
+                    
+                    let lum = 0.299 * r + 0.587 * g + 0.114 * b
+                    let maxV = max(r, max(g, b))
+                    let minV = min(r, min(g, b))
+                    let sat = maxV > 0 ? (maxV - minV) / maxV : 0
+                    
+                    if lum > 0.08 && lum < 0.85 && (sat > 0.12 || (lum > 0.12 && lum < 0.45)) {
+                        totalR += r; totalG += g; totalB += b
+                        count += 1
+                    }
+                }
+            }
+        }
+        
+        if count >= 3 {
+            return UIColor(red: totalR / count, green: totalG / count, blue: totalB / count, alpha: 1.0)
+        }
+        return nil
+    }
+    
+    private func snapToNaturalEyeColor(_ raw: UIColor) -> UIColor {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+        raw.getRed(&r, green: &g, blue: &b, alpha: nil)
+        
+        // Mavi Göz
+        if b > r * 1.15 && b > g * 1.05 && b > 0.35 {
+            return UIColor(red: 0.18, green: 0.48, blue: 0.78, alpha: 1.0)
+        }
+        // Yeşil Göz
+        if g > r * 1.05 && g > b * 1.12 && g > 0.30 {
+            return UIColor(red: 0.18, green: 0.65, blue: 0.38, alpha: 1.0)
+        }
+        // Ela / Bal Rengi Göz
+        if r > 0.45 && g > 0.35 && b < 0.28 {
+            return UIColor(red: 0.72, green: 0.50, blue: 0.22, alpha: 1.0)
+        }
+        // Açık Kahverengi Göz
+        if r > 0.32 && g > 0.22 && b < 0.20 {
+            return UIColor(red: 0.45, green: 0.28, blue: 0.15, alpha: 1.0)
+        }
+        // Koyu Kahve / Siyah Göz
+        return UIColor(red: 0.18, green: 0.14, blue: 0.12, alpha: 1.0)
+    }
+    
+    // =========================================================================
+    // ŞAPKA / BERE / KEP TESPİTİ
+    // =========================================================================
+    private func detectHatAndColor(
+        cgImage: CGImage,
+        faceRect: CGRect,
+        skinHex: String,
+        hairHex: String,
+        mask: CVPixelBuffer?
+    ) -> (Bool, UIColor?) {
+        let width = CGFloat(cgImage.width)
+        
+        let hatRect = CGRect(
+            x: max(5, faceRect.minX - faceRect.width * 0.10),
+            y: max(5, faceRect.minY - faceRect.height * 0.38),
+            width: min(width - 10, faceRect.width * 1.20),
+            height: faceRect.height * 0.35
+        )
+        
+        guard let hatColor = getDominantColorInRect(cgImage: cgImage, rect: hatRect, mask: mask, filterSkinHex: skinHex) else {
+            return (false, nil)
+        }
+        
+        let skin = UIColor.fromHex(skinHex)
+        let hair = UIColor.fromHex(hairHex)
+        
+        let diffSkin = colorDifference(hatColor, skin)
+        let diffHair = colorDifference(hatColor, hair)
+        
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+        hatColor.getRed(&r, green: &g, blue: &b, alpha: nil)
+        let maxV = max(r, max(g, b))
+        let minV = min(r, min(g, b))
+        let sat = maxV > 0 ? (maxV - minV) / maxV : 0
+        let lum = 0.299 * r + 0.587 * g + 0.114 * b
+        
+        let isDistinctFabric = (diffSkin > 0.40 && diffHair > 0.30) || (sat > 0.35 && diffSkin > 0.35) || (lum > 0.85 && diffHair > 0.35)
+        
+        if isDistinctFabric {
+            return (true, hatColor)
+        }
+        return (false, nil)
     }
 }
 

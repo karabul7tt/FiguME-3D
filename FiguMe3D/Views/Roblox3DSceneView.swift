@@ -213,11 +213,21 @@ struct Roblox3DSceneView: UIViewRepresentable {
             
             let irisGeo = SCNSphere(radius: 0.10)
             let irisMat = SCNMaterial()
-            irisMat.diffuse.contents = isFemale ? UIColor(red: 0.18, green: 0.12, blue: 0.25, alpha: 1.0) : UIColor(red: 0.12, green: 0.10, blue: 0.08, alpha: 1.0)
+            irisMat.diffuse.contents = UIColor.fromHex(traits.eyeColorHex)
             irisMat.specular.contents = UIColor.white
             irisGeo.materials = [irisMat]
             let irisNode = SCNNode(geometry: irisGeo)
             irisNode.position = SCNVector3(0, 0, 0.055)
+            
+            // Göz Bebeği (Pupil)
+            let pupilGeo = SCNSphere(radius: 0.052)
+            let pupilMat = SCNMaterial()
+            pupilMat.diffuse.contents = UIColor(white: 0.06, alpha: 1.0)
+            pupilGeo.materials = [pupilMat]
+            let pupilNode = SCNNode(geometry: pupilGeo)
+            pupilNode.position = SCNVector3(0, 0, 0.065)
+            irisNode.addChildNode(pupilNode)
+            
             eyeGroup.addChildNode(irisNode)
             
             let gleam1 = SCNNode(geometry: SCNSphere(radius: 0.038))
@@ -337,6 +347,43 @@ struct Roblox3DSceneView: UIViewRepresentable {
                     headNode.addChildNode(side)
                 }
             }
+        }
+        
+        // -------------------------------------------------------------
+        // 3.5. 3D ŞAPKA / KEP / BERE (3D Baseball Cap / Beanie)
+        // -------------------------------------------------------------
+        if traits.hasHat {
+            let hatMat = SCNMaterial()
+            hatMat.diffuse.contents = UIColor.fromHex(traits.hatColorHex)
+            hatMat.roughness.contents = 0.40
+            hatMat.specular.contents = UIColor(white: 0.35, alpha: 1.0)
+            
+            let hatGroup = SCNNode()
+            hatGroup.position = SCNVector3(0, 0.28, -0.02)
+            
+            // 1. Şapka Kubbesi (Crown)
+            let crownGeo = SCNSphere(radius: 0.63)
+            crownGeo.materials = [hatMat]
+            let crownNode = SCNNode(geometry: crownGeo)
+            crownNode.scale = SCNVector3(1.08, 0.95, 1.06)
+            hatGroup.addChildNode(crownNode)
+            
+            // 2. Kavisli Siperlik (Visor / Bill)
+            let visorGeo = SCNBox(width: 0.66, height: 0.038, length: 0.44, chamferRadius: 0.03)
+            visorGeo.materials = [hatMat]
+            let visorNode = SCNNode(geometry: visorGeo)
+            visorNode.position = SCNVector3(0, -0.05, 0.54)
+            visorNode.eulerAngles = SCNVector3(-0.24, 0, 0)
+            hatGroup.addChildNode(visorNode)
+            
+            // 3. Tepe Düğmesi (Top Button Pin)
+            let pinGeo = SCNSphere(radius: 0.052)
+            pinGeo.materials = [hatMat]
+            let pinNode = SCNNode(geometry: pinGeo)
+            pinNode.position = SCNVector3(0, 0.60, 0)
+            hatGroup.addChildNode(pinNode)
+            
+            headNode.addChildNode(hatGroup)
         }
         
         // -------------------------------------------------------------

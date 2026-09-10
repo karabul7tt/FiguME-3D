@@ -1,5 +1,6 @@
 import SwiftUI
 import AVFoundation
+import Speech
 
 class AudioEngineManager: NSObject, ObservableObject, AVAudioRecorderDelegate, AVSpeechSynthesizerDelegate {
     static let shared = AudioEngineManager()
@@ -8,7 +9,9 @@ class AudioEngineManager: NSObject, ObservableObject, AVAudioRecorderDelegate, A
     @Published var isListening: Bool = false
     @Published var isUserSpeaking: Bool = false
     @Published var isPlayingBack: Bool = false
+    @Published var recognizedText: String = ""
     
+    private let speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "tr-TR"))
     private var audioRecorder: AVAudioRecorder?
     private var audioEngine = AVAudioEngine()
     private var playerNode = AVAudioPlayerNode()
@@ -58,6 +61,8 @@ class AudioEngineManager: NSObject, ObservableObject, AVAudioRecorderDelegate, A
     }
     
     func startContinuousListening() {
+        SFSpeechRecognizer.requestAuthorization { _ in }
+        
         AVAudioSession.sharedInstance().requestRecordPermission { [weak self] granted in
             guard let self = self, granted else { return }
             
@@ -136,6 +141,7 @@ class AudioEngineManager: NSObject, ObservableObject, AVAudioRecorderDelegate, A
         silenceCounter = 0
         
         audioRecorder?.stop()
+        analyzeRecordedSpeech(url: audioFileURL)
         playPitchShiftedVoice()
     }
     
@@ -203,6 +209,44 @@ class AudioEngineManager: NSObject, ObservableObject, AVAudioRecorderDelegate, A
         DispatchQueue.main.async {
             self.isPlayingBack = false
             self.resumeListening()
+        }
+    }
+    
+    // =========================================================================
+    // TÜRKÇE SES VE KELİME TANIMA (SFSpeechRecognizer)
+    // =========================================================================
+    private func analyzeRecordedSpeech(url: URL) {
+        guard let recognizer = speechRecognizer, recognizer.isAvailable else { return }
+        
+        let request = SFSpeechURLRecognitionRequest(url: url)
+        request.shouldReportPartialResults = false
+        
+        recognizer.recognitionTask(with: request) { [weak self] result, _ in
+            guard let self = self, let result = result else { return }
+            let transcription = result.bestTranscription.formattedString.lowercased()
+            DispatchQueue.main.async {
+                self.recognizedText = transcription
+                self.processSpeechCommands(transcription)
+            }
+        }
+    }
+    
+    private func processSpeechCommands(_ text: String) {
+        print("🗣️ Algılanan Konuşma: \(text)")
+        
+        // Anahtar kelime filtreleri
+        if text.contains("aç") || text.contains("yemek") || text.contains("mama") || text.contains("besle") || text.contains("acık") {
+            NotificationCenter.default.post(name: NSNotification.Name("FiguMeSpeechCommand"), object: "food")
+        } else if text.contains("uyu") || text.contains("yatak") || text.contains("gece") || text.contains("uyku") {
+            NotificationCenter.default.post(name: NSNotification.Name("FiguMeSpeechCommand"), object: "sleep")
+        } else if text.contains("banyo") || text.contains("yıkan") || text.contains("köpük") || text.contains("duş") || text.contains("su") {
+            NotificationCenter.default.post(name: NSNotification.Name("FiguMeSpeechCommand"), object: "bath")
+        } else if text.contains("dans") || text.contains("zıpla") || text.contains("oyun") || text.contains("oyna") {
+            NotificationCenter.default.post(name: NSNotification.Name("FiguMeSpeechCommand"), object: "dance")
+        } else if text.contains("tatlı") || text.contains("güzel") || text.contains("seviyorum") || text.contains("aşkım") || text.contains("canım") {
+            NotificationCenter.default.post(name: NSNotification.Name("FiguMeSpeechCommand"), object: "love")
+        } else if text.contains("miyav") || text.contains("kedi") || text.contains("pisi") {
+            NotificationCenter.default.post(name: NSNotification.Name("FiguMeSpeechCommand"), object: "meow")
         }
     }
 }

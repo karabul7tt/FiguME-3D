@@ -27,6 +27,8 @@ struct Avatar3DTraits: Codable, Hashable {
     var isAnimal: Bool = false                // Hayvan mı insan mı?
     var animalType: String = "cat"            // "cat", "horse", "dog"
     var eyeColorHex: String = "#2ECC71"       // Göz rengi (kediler veya insan figürleri için)
+    var hasHat: Bool = false                  // Şapka / Kep / Bere
+    var hatColorHex: String = "#2C3E50"       // Şapka rengi
     
     init(
         gender: String = "male",
@@ -44,7 +46,9 @@ struct Avatar3DTraits: Codable, Hashable {
         pantsColorHex: String = "#212121",
         isAnimal: Bool = false,
         animalType: String = "cat",
-        eyeColorHex: String = "#2ECC71"
+        eyeColorHex: String = "#2ECC71",
+        hasHat: Bool = false,
+        hatColorHex: String = "#2C3E50"
     ) {
         self.gender = gender
         self.skinColorHex = skinColorHex
@@ -62,6 +66,8 @@ struct Avatar3DTraits: Codable, Hashable {
         self.isAnimal = isAnimal
         self.animalType = animalType
         self.eyeColorHex = eyeColorHex
+        self.hasHat = hasHat
+        self.hatColorHex = hatColorHex
     }
     
     init(from decoder: Decoder) throws {
@@ -82,6 +88,8 @@ struct Avatar3DTraits: Codable, Hashable {
         self.isAnimal = try container.decodeIfPresent(Bool.self, forKey: .isAnimal) ?? false
         self.animalType = try container.decodeIfPresent(String.self, forKey: .animalType) ?? "cat"
         self.eyeColorHex = try container.decodeIfPresent(String.self, forKey: .eyeColorHex) ?? "#2ECC71"
+        self.hasHat = try container.decodeIfPresent(Bool.self, forKey: .hasHat) ?? false
+        self.hatColorHex = try container.decodeIfPresent(String.self, forKey: .hatColorHex) ?? "#2C3E50"
     }
     
     // Varsayılan 3D İnsan Figürü (Şık Kapüşonlu Sweatshirt)
@@ -101,7 +109,9 @@ struct Avatar3DTraits: Codable, Hashable {
         pantsColorHex: "#212121",
         isAnimal: false,
         animalType: "human",
-        eyeColorHex: "#2C3E50"
+        eyeColorHex: "#2C3E50",
+        hasHat: false,
+        hatColorHex: "#2C3E50"
     )
     
     // Varsayılan Sevimli 3D Kedi Figürü (Sarman / Zümrüt Gözlü)
@@ -121,7 +131,9 @@ struct Avatar3DTraits: Codable, Hashable {
         pantsColorHex: "#E67E22",
         isAnimal: true,
         animalType: "cat",
-        eyeColorHex: "#2ECC71"
+        eyeColorHex: "#2ECC71",
+        hasHat: false,
+        hatColorHex: "#E74C3C"
     )
     
     // Varsayılan Meme Atı Özellikleri
@@ -141,7 +153,9 @@ struct Avatar3DTraits: Codable, Hashable {
         pantsColorHex: "#A05A2C",
         isAnimal: true,
         animalType: "horse",
-        eyeColorHex: "#000000"
+        eyeColorHex: "#000000",
+        hasHat: false,
+        hatColorHex: "#2C3E50"
     )
 }
 

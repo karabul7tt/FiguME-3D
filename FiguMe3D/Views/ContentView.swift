@@ -66,6 +66,10 @@ struct ContentView: View {
         .fullScreenCover(isPresented: $showMiniGame) {
             MiniGameView(gameState: gameState)
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("FiguMeSpeechCommand"))) { notif in
+            guard let cmd = notif.object as? String else { return }
+            handleSpeechCommand(cmd)
+        }
     }
     
     // Üst Durum Çubuğu
@@ -255,6 +259,45 @@ struct ContentView: View {
             .foregroundColor(Color(red: 0.35, green: 0.25, blue: 0.2))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 4)
+        }
+    }
+    
+    // =========================================================================
+    // TÜRKÇE SESLİ KOMUTLARA CANLI TEPKİLER
+    // =========================================================================
+    private func handleSpeechCommand(_ cmd: String) {
+        switch cmd {
+        case "food":
+            gameState.switchRoom(.kitchen)
+            gameState.showSpeech("Karnım acıkmıştı, harika bir yemek saati! 🥕😋", duration: 3.0)
+            SoundEffectsSynthesizer.shared.playPop()
+            HapticsManager.shared.select()
+        case "sleep":
+            gameState.switchRoom(.bedroom)
+            gameState.showSpeech("Esnedimm... Tatlı rüyalar! 🌙⭐💤", duration: 3.0)
+            HapticsManager.shared.light()
+        case "bath":
+            gameState.switchRoom(.bath)
+            gameState.showSpeech("Mis gibi köpüklü banyo vakti! 🛁🫧✨", duration: 3.0)
+            SoundEffectsSynthesizer.shared.playChime()
+        case "dance":
+            gameState.showSpeech("Hadi dans edip enerjimizi atalım! 💃🎉🎵", duration: 3.0)
+            SoundEffectsSynthesizer.shared.playFanfare()
+            HapticsManager.shared.success()
+        case "love":
+            gameState.showSpeech("Ben de seni çooook seviyorum! 💖🌟✨", duration: 3.5)
+            SoundEffectsSynthesizer.shared.playPurr()
+            HapticsManager.shared.purr()
+        case "meow":
+            if characterManager.activeCharacter.traits.isAnimal && characterManager.activeCharacter.traits.animalType == "cat" {
+                gameState.showSpeech("Miyavvv! Mırrr... 🐱🐾", duration: 2.5)
+                SoundEffectsSynthesizer.shared.playMeow()
+            } else {
+                gameState.showSpeech("Miyavv! Kedi gibi mırıldanıyorum! 🐱✨", duration: 2.5)
+                SoundEffectsSynthesizer.shared.playPurr()
+            }
+        default:
+            break
         }
     }
 }

@@ -74,6 +74,29 @@ struct CharacterCreatorView: View {
         "#E74C3C", "#E67E22", "#3498DB", "#E91E63", "#9B59B6", "#212121"
     ]
     
+    // İnsan Göz Renkleri (İris)
+    let humanEyeColors = [
+        ("#2ECC71", "🟢 Zümrüt Yeşili"),
+        ("#3498DB", "🔵 Safir Mavisi"),
+        ("#B7950B", "🟡 Ela / Bal"),
+        ("#4A235A", "🟤 Sıcak Kahve"),
+        ("#1A1A1A", "⚫ Derin Koyu")
+    ]
+    
+    // Şapka Renkleri
+    let hatColors = [
+        "#2C3E50", "#E74C3C", "#2980B9", "#27AE60", "#F39C12", "#111111", "#FFFFFF"
+    ]
+    
+    // Pantolon Renkleri
+    let pantsColors = [
+        ("#2B4C7E", "Kot Mavisi"),
+        ("#212121", "Gece Siyahı"),
+        ("#D2B48C", "Bej Chino"),
+        ("#7F8C8D", "Kül Grisi"),
+        ("#1B2631", "Lacivert")
+    ]
+    
     var body: some View {
         NavigationView {
             ZStack {
@@ -226,19 +249,61 @@ struct CharacterCreatorView: View {
                         }
                         .padding(.horizontal, 20)
                         
-                        // Yapay Zeka Tespit Rozeti
+                        // Yapay Zeka Tespit Rozetleri & Analiz Kartı
                         if let badge = analysisSuccessBadge {
-                            HStack(spacing: 4) {
-                                Image(systemName: "checkmark.seal.fill")
-                                    .foregroundColor(.green)
-                                Text(badge)
-                                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                                    .foregroundColor(Color(red: 0.2, green: 0.4, blue: 0.2))
+                            VStack(spacing: 6) {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "checkmark.seal.fill")
+                                        .foregroundColor(.green)
+                                    Text(badge)
+                                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                                        .foregroundColor(Color(red: 0.2, green: 0.4, blue: 0.2))
+                                }
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Color.green.opacity(0.12))
+                                .cornerRadius(12)
+                                
+                                if !isCatMode {
+                                    HStack(spacing: 8) {
+                                        HStack(spacing: 4) {
+                                            Circle()
+                                                .fill(Color(uiColor: UIColor.fromHex(extractedTraits.eyeColorHex)))
+                                                .frame(width: 9, height: 9)
+                                            Text("Göz Rengi")
+                                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                                .foregroundColor(Color(red: 0.3, green: 0.25, blue: 0.2))
+                                        }
+                                        .padding(.horizontal, 7)
+                                        .padding(.vertical, 3)
+                                        .background(Color.white)
+                                        .cornerRadius(8)
+                                        
+                                        HStack(spacing: 4) {
+                                            Circle()
+                                                .fill(Color(uiColor: UIColor.fromHex(extractedTraits.pantsColorHex)))
+                                                .frame(width: 9, height: 9)
+                                            Text("Pantolon")
+                                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                                .foregroundColor(Color(red: 0.3, green: 0.25, blue: 0.2))
+                                        }
+                                        .padding(.horizontal, 7)
+                                        .padding(.vertical, 3)
+                                        .background(Color.white)
+                                        .cornerRadius(8)
+                                        
+                                        HStack(spacing: 4) {
+                                            Text(extractedTraits.hasHat ? "🧢 Şapkalı" : "🧢 Şapkasız")
+                                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                                .foregroundColor(Color(red: 0.3, green: 0.25, blue: 0.2))
+                                        }
+                                        .padding(.horizontal, 7)
+                                        .padding(.vertical, 3)
+                                        .background(Color.white)
+                                        .cornerRadius(8)
+                                    }
+                                }
                             }
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(Color.green.opacity(0.12))
-                            .cornerRadius(12)
                         }
                         
                         if isCatMode {
@@ -502,6 +567,105 @@ struct CharacterCreatorView: View {
                                     .padding(8)
                                     .background(Color.white)
                                     .cornerRadius(12)
+                                    
+                                    // Göz Rengi (İris) Seçici
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Text("Göz Rengi (İris):")
+                                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                                            .foregroundColor(Color(red: 0.25, green: 0.15, blue: 0.1))
+                                        
+                                        ScrollView(.horizontal, showsIndicators: false) {
+                                            HStack(spacing: 8) {
+                                                ForEach(humanEyeColors, id: \.0) { hex, label in
+                                                    Button {
+                                                        extractedTraits.eyeColorHex = hex
+                                                        HapticsManager.shared.select()
+                                                    } label: {
+                                                        Text(label)
+                                                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                                                            .foregroundColor(extractedTraits.eyeColorHex.uppercased() == hex.uppercased() ? .white : Color(red: 0.3, green: 0.2, blue: 0.1))
+                                                            .padding(.horizontal, 8)
+                                                            .padding(.vertical, 6)
+                                                            .background(extractedTraits.eyeColorHex.uppercased() == hex.uppercased() ? Color.orange : Color(red: 0.95, green: 0.95, blue: 0.95))
+                                                            .cornerRadius(10)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    .padding(8)
+                                    .background(Color.white)
+                                    .cornerRadius(12)
+                                    
+                                    // Pantolon Rengi Seçici
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Text("Pantolon Rengi:")
+                                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                                            .foregroundColor(Color(red: 0.25, green: 0.15, blue: 0.1))
+                                        
+                                        ScrollView(.horizontal, showsIndicators: false) {
+                                            HStack(spacing: 8) {
+                                                ForEach(pantsColors, id: \.0) { hex, label in
+                                                    Button {
+                                                        extractedTraits.pantsColorHex = hex
+                                                        HapticsManager.shared.select()
+                                                    } label: {
+                                                        HStack(spacing: 4) {
+                                                            Circle()
+                                                                .fill(Color(uiColor: UIColor.fromHex(hex)))
+                                                                .frame(width: 14, height: 14)
+                                                                .overlay(Circle().stroke(Color.gray.opacity(0.4), lineWidth: 1))
+                                                            Text(label)
+                                                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                                        }
+                                                        .foregroundColor(extractedTraits.pantsColorHex.uppercased() == hex.uppercased() ? .white : Color(red: 0.3, green: 0.2, blue: 0.1))
+                                                        .padding(.horizontal, 8)
+                                                        .padding(.vertical, 6)
+                                                        .background(extractedTraits.pantsColorHex.uppercased() == hex.uppercased() ? Color.orange : Color(red: 0.95, green: 0.95, blue: 0.95))
+                                                        .cornerRadius(10)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    .padding(8)
+                                    .background(Color.white)
+                                    .cornerRadius(12)
+                                    
+                                    // 3D Şapka / Kep Toggle & Rengi
+                                    VStack(spacing: 6) {
+                                        Toggle(isOn: $extractedTraits.hasHat) {
+                                            Text("🧢 3D Beyzbol Şapkası")
+                                                .font(.system(size: 11, weight: .bold, design: .rounded))
+                                                .foregroundColor(Color(red: 0.25, green: 0.15, blue: 0.1))
+                                        }
+                                        
+                                        if extractedTraits.hasHat {
+                                            HStack {
+                                                Text("Şapka Rengi:")
+                                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                                    .foregroundColor(.gray)
+                                                Spacer()
+                                                HStack(spacing: 6) {
+                                                    ForEach(hatColors, id: \.self) { cHex in
+                                                        Circle()
+                                                            .fill(Color(uiColor: UIColor.fromHex(cHex)))
+                                                            .frame(width: 18, height: 18)
+                                                            .overlay(
+                                                                Circle().stroke(Color.black, lineWidth: extractedTraits.hatColorHex.uppercased() == cHex.uppercased() ? 2 : 0)
+                                                            )
+                                                            .onTapGesture {
+                                                                extractedTraits.hatColorHex = cHex
+                                                            }
+                                                    }
+                                                }
+                                            }
+                                            .padding(.top, 2)
+                                        }
+                                    }
+                                    .padding(8)
+                                    .background(Color.white)
+                                    .cornerRadius(12)
                                 }
                             }
                             .padding(.horizontal, 24)
@@ -605,12 +769,14 @@ struct CharacterCreatorView: View {
                 if traits.hasMustache { features.append("Bıyık") }
                 if traits.hasBeard { features.append("Sakal") }
                 if traits.hasGlasses { features.append("Gözlük") }
+                if traits.hasHat { features.append("Şapka 🧢") }
                 if traits.hairStyle == "wavy" { features.append("Dalgalı Saç") }
                 else if traits.hairStyle == "long" { features.append("Uzun Saç") }
                 else if traits.hairStyle == "bald" { features.append("Tıraşlı") }
                 features.append(traits.outfitType.capitalized)
+                features.append("Göz & Pantolon 👁️👖")
                 
-                self.analysisSuccessBadge = "👤 3D Figür Algılandı: " + features.joined(separator: ", ")
+                self.analysisSuccessBadge = "👤 3D Figür & Duruş Algılandı: " + features.joined(separator: ", ")
                 SoundEffectsSynthesizer.shared.playChime()
             }
             HapticsManager.shared.success()
