@@ -6,6 +6,7 @@ enum RoomMode: String, CaseIterable {
     case kitchen = "kitchen"
     case bath = "bath"
     case bedroom = "bedroom"
+    case closet = "closet"
 }
 
 @MainActor
@@ -112,6 +113,8 @@ class GameState: ObservableObject {
             showSpeech("Havuz suyu klorluydu, güzelce sabunla beni! 🧼🚿", duration: 2.5)
         case .bedroom:
             showSpeech("İyi geceler kral... Çok yüzdüm uykum geldi... Zzz 🌙🐴", duration: 3.0)
+        case .closet:
+            showSpeech("Gardırop odama hoş geldin! Bugün hangi tarzı giyelim? 👔✨", duration: 3.0)
         }
     }
     

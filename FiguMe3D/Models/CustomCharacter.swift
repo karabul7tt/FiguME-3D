@@ -245,7 +245,13 @@ class CharacterManager: ObservableObject {
         
         let defaultName: String
         if traits.isAnimal {
-            defaultName = traits.animalType == "cat" ? "Kedim (3D 🐱)" : "Evcil Hayvanım (3D 🐾)"
+            if traits.animalType == "dog" {
+                defaultName = "Köpeğim (3D 🐶)"
+            } else if traits.animalType == "cat" {
+                defaultName = "Kedim (3D 🐱)"
+            } else {
+                defaultName = "Evcil Hayvanım (3D 🐾)"
+            }
         } else {
             defaultName = traits.gender == "female" ? "Arkadaşım (3D Kadın)" : "Arkadaşım (3D Erkek)"
         }
@@ -289,7 +295,16 @@ class CharacterManager: ObservableObject {
     }
     
     @MainActor
-    private func saveCharactersList() {
+    func updateActiveCharacterTraits(_ traits: Avatar3DTraits) {
+        activeCharacter.traits = traits
+        if let idx = characters.firstIndex(where: { $0.id == activeCharacter.id }) {
+            characters[idx].traits = traits
+        }
+        saveCharactersList()
+    }
+    
+    @MainActor
+    func saveCharactersList() {
         if let data = try? JSONEncoder().encode(characters) {
             UserDefaults.standard.set(data, forKey: "FiguMe_CustomCharacters")
         }

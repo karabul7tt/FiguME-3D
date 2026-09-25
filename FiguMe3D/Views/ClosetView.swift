@@ -163,7 +163,20 @@ struct ClosetView: View {
             gameState.showSpeech("Yeni başlığım efsane oldu kral! \(item.icon)✨", duration: 2.5)
         case "outfit":
             gameState.currentOutfit = item.id
-            gameState.showSpeech("Tarzım yakıyor, süper kostüm! \(item.icon)👔", duration: 2.5)
+            applyOutfitToActiveCharacter(item.id)
+            if item.id == "tuxedo" {
+                gameState.showSpeech("Smokin çok yakıştı, tam bir beyefendi oldum! 🤵✨", duration: 2.5)
+            } else if item.id == "shirt_classic" {
+                gameState.showSpeech("İtalyan gömlek şıklığı, bayıldım! 👔✨", duration: 2.5)
+            } else if item.id == "hoodie_orange" {
+                gameState.showSpeech("Kapüşonlu tam sokak tarzı, süper rahat! 🧥🔥", duration: 2.5)
+            } else if item.id == "towel_white" {
+                gameState.showSpeech("Ohh banyo sonrası sıcacık havlu keyfi! 🧖‍♂️🫧", duration: 2.5)
+            } else if item.id == "superhero_cape" {
+                gameState.showSpeech("Süper kahraman pelerinimle uçmaya hazırım! 🦸‍♂️💥", duration: 2.5)
+            } else {
+                gameState.showSpeech("Tarzım yakıyor, süper kostüm! \(item.icon)✨", duration: 2.5)
+            }
         case "accessory":
             gameState.currentAccessory = item.id
             gameState.showSpeech("Aksesuarım parlıyor! \(item.icon)💖", duration: 2.5)
@@ -173,6 +186,60 @@ struct ClosetView: View {
         default: break
         }
         gameState.saveData()
+    }
+    
+    private func applyOutfitToActiveCharacter(_ outfitId: String) {
+        var traits = CharacterManager.shared.activeCharacter.traits
+        switch outfitId {
+        case "tuxedo":
+            traits.outfitType = "suit"
+            traits.shirtColorHex = "#1C1C1C"
+            traits.secondaryColorHex = "#FFFFFF"
+            traits.pantsColorHex = "#151515"
+        case "shirt_classic", "shirt":
+            traits.outfitType = "shirt"
+            traits.shirtColorHex = "#F4F7F6"
+            traits.secondaryColorHex = "#2C3E50"
+            traits.pantsColorHex = "#1B263B"
+        case "hoodie_orange", "hoodie":
+            traits.outfitType = "hoodie"
+            traits.shirtColorHex = "#FF6D00"
+            traits.secondaryColorHex = "#FFFFFF"
+            traits.pantsColorHex = "#212121"
+        case "tshirt_sport", "tshirt":
+            traits.outfitType = "tshirt"
+            traits.shirtColorHex = "#2980B9"
+            traits.secondaryColorHex = "#FFFFFF"
+            traits.pantsColorHex = "#2C3E50"
+        case "towel_white":
+            traits.outfitType = "towel"
+            traits.shirtColorHex = "#FFFFFF"
+            traits.secondaryColorHex = "#E6E6E6"
+            traits.pantsColorHex = "#FFFFFF"
+        case "superhero_cape":
+            traits.outfitType = "hoodie"
+            traits.shirtColorHex = "#C0392B"
+            traits.secondaryColorHex = "#F1C40F"
+            traits.pantsColorHex = "#2980B9"
+        case "karate_gi":
+            traits.outfitType = "karate"
+            traits.shirtColorHex = "#F8F9FA"
+            traits.secondaryColorHex = "#111111"
+            traits.pantsColorHex = "#F8F9FA"
+        case "bath_robe_pink":
+            traits.outfitType = "bathrobe"
+            traits.shirtColorHex = "#FF69B4"
+            traits.secondaryColorHex = "#FFFFFF"
+            traits.pantsColorHex = "#FF69B4"
+        case "hawaii_shorts":
+            traits.outfitType = "tshirt"
+            traits.shirtColorHex = "#FF7675"
+            traits.secondaryColorHex = "#FFEAA7"
+            traits.pantsColorHex = "#FDCB6E"
+        default:
+            break
+        }
+        CharacterManager.shared.updateActiveCharacterTraits(traits)
     }
     
     private func buyItem(_ item: WardrobeItem) {

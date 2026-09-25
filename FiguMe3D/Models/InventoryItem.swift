@@ -59,12 +59,15 @@ struct WardrobeItem: Identifiable, Hashable, Codable {
         // ==========================================
         // 2. KIYAFETLER & KOSTÜMLER (outfit)
         // ==========================================
+        WardrobeItem(id: "shirt_classic", name: "İtalyan Gömlek", icon: "👔", category: "outfit", price: 0, isUnlocked: true),
+        WardrobeItem(id: "tuxedo", name: "Şık Smokin", icon: "🤵", category: "outfit", price: 0, isUnlocked: true),
+        WardrobeItem(id: "hoodie_orange", name: "Koleksiyon Hoodie", icon: "🧥", category: "outfit", price: 0, isUnlocked: true),
+        WardrobeItem(id: "tshirt_sport", name: "Spor Tişört", icon: "👕", category: "outfit", price: 0, isUnlocked: true),
         WardrobeItem(id: "towel_white", name: "Beyaz Havlu", icon: "🧖‍♂️", category: "outfit", price: 0, isUnlocked: true),
-        WardrobeItem(id: "tuxedo", name: "Şık Smokin", icon: "👔", category: "outfit", price: 50, isUnlocked: false),
-        WardrobeItem(id: "hawaii_shorts", name: "Hawaii Şortu", icon: "🩳", category: "outfit", price: 30, isUnlocked: false),
-        WardrobeItem(id: "superhero_cape", name: "Süper Pelerin", icon: "🦸‍♂️", category: "outfit", price: 70, isUnlocked: false),
-        WardrobeItem(id: "karate_gi", name: "Karate Kuşağı", icon: "🥋", category: "outfit", price: 40, isUnlocked: false),
-        WardrobeItem(id: "bath_robe_pink", name: "Pembe Bornoz", icon: "👘", category: "outfit", price: 35, isUnlocked: false),
+        WardrobeItem(id: "superhero_cape", name: "Süper Pelerin", icon: "🦸‍♂️", category: "outfit", price: 0, isUnlocked: true),
+        WardrobeItem(id: "karate_gi", name: "Karate Kuşağı", icon: "🥋", category: "outfit", price: 20, isUnlocked: false),
+        WardrobeItem(id: "bath_robe_pink", name: "Pembe Bornoz", icon: "👘", category: "outfit", price: 20, isUnlocked: false),
+        WardrobeItem(id: "hawaii_shorts", name: "Hawaii Takımı", icon: "🩳", category: "outfit", price: 20, isUnlocked: false),
         
         // ==========================================
         // 3. AKSESUARLAR & TAKILAR (accessory)

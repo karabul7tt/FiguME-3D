@@ -242,7 +242,7 @@ struct CharacterCreatorView: View {
                                 .cornerRadius(18)
                                 .shadow(color: Color.orange.opacity(0.15), radius: 6)
                                 
-                                Text(isCatMode ? "3D Sevimli Kedi Figürü 🐱✨" : (extractedTraits.gender == "female" ? "3D Kadın Figürü 👩✨" : "3D Erkek Figürü 👨✨"))
+                                Text(isCatMode ? (extractedTraits.animalType == "dog" ? "3D Sevimli Köpek Figürü 🐶✨" : "3D Sevimli Kedi Figürü 🐱✨") : (extractedTraits.gender == "female" ? "3D Kadın Figürü 👩✨" : "3D Erkek Figürü 👨✨"))
                                     .font(.system(size: 10, weight: .bold, design: .rounded))
                                     .foregroundColor(isCatMode ? .purple : .orange)
                             }
@@ -754,14 +754,22 @@ struct CharacterCreatorView: View {
             self.extractedTraits = traits
             self.isProcessing = false
             
-            if traits.isAnimal && traits.animalType == "cat" {
+            if traits.isAnimal {
                 self.isCatMode = true
                 self.selectedStyle = .cutePet
-                if self.characterName.isEmpty {
-                    self.characterName = "Kedim (3D 🐱)"
+                if traits.animalType == "dog" {
+                    if self.characterName.isEmpty {
+                        self.characterName = "Köpeğim (3D 🐶)"
+                    }
+                    self.analysisSuccessBadge = "🐶 Sevimli Köpek Algılandı! Kürk rengi, kulaklar ve tasma 3D modele aktarıldı."
+                    SoundEffectsSynthesizer.shared.playChime()
+                } else {
+                    if self.characterName.isEmpty {
+                        self.characterName = "Kedim (3D 🐱)"
+                    }
+                    self.analysisSuccessBadge = "🐾 Sevimli Kedi Algılandı! Kürk rengi ve gözler 3D modele aktarıldı."
+                    SoundEffectsSynthesizer.shared.playMeow()
                 }
-                self.analysisSuccessBadge = "🐾 Sevimli Kedi Algılandı! Kürk rengi ve gözler 3D modele aktarıldı."
-                SoundEffectsSynthesizer.shared.playMeow()
             } else {
                 self.isCatMode = false
                 self.selectedStyle = .pixarFigurine
@@ -772,6 +780,8 @@ struct CharacterCreatorView: View {
                 if traits.hasHat { features.append("Şapka 🧢") }
                 if traits.hairStyle == "wavy" { features.append("Dalgalı Saç") }
                 else if traits.hairStyle == "long" { features.append("Uzun Saç") }
+                else if traits.hairStyle == "short" { features.append("Kısa Saç") }
+                else if traits.hairStyle == "curly" { features.append("Kıvırcık Saç") }
                 else if traits.hairStyle == "bald" { features.append("Tıraşlı") }
                 features.append(traits.outfitType.capitalized)
                 features.append("Göz & Pantolon 👁️👖")
@@ -786,7 +796,11 @@ struct CharacterCreatorView: View {
     private func createCharacter() {
         let defaultName: String
         if isCatMode || extractedTraits.isAnimal {
-            defaultName = "Kedim (3D 🐱)"
+            if extractedTraits.animalType == "dog" {
+                defaultName = "Köpeğim (3D 🐶)"
+            } else {
+                defaultName = "Kedim (3D 🐱)"
+            }
         } else {
             defaultName = extractedTraits.gender == "female" ? "Arkadaşım (3D Kadın)" : "Arkadaşım (3D Erkek)"
         }

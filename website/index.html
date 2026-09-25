@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth bg-[#090E17] text-[#F5F3EF]">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FiguMe 3D — Gerçeklikten Koleksiyona</title>
+  <meta name="description" content="Gelişmiş Apple Vision mimarisiyle fotoğraflarınız saniyeler içinde 3D koleksiyonluk bir sanat figürüne dönüşür.">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-midnight: #090E17;
+      --navy-card: #0E1726;
+      --gold-champagne: #D4AF37;
+      --gold-light: #E5C378;
+      --gold-glow: rgba(212, 175, 55, 0.28);
+      --sage-accent: #7A9882;
+      --text-cream: #F5F3EF;
+      --text-muted: #8E9BAE;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background-color: var(--bg-midnight);
+      color: var(--text-cream);
+      overflow-x: hidden;
+    }
+
+    /* İkon Uyumlu Gece Mavisi Cam Efekti */
+    .icon-glass {
+      background: rgba(14, 23, 38, 0.78);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+    }
+    
+    .icon-card {
+      background: linear-gradient(180deg, rgba(16, 27, 46, 0.85) 0%, rgba(10, 17, 29, 0.95) 100%);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(212, 175, 55, 0.18);
+    }
+
+    .icon-card:hover {
+      border-color: rgba(212, 175, 55, 0.45);
+      box-shadow: 0 10px 40px -10px rgba(212, 175, 55, 0.15);
+    }
+
+    /* Şampanya Altını Parıltısı */
+    .gold-glow {
+      box-shadow: 0 0 60px -10px rgba(212, 175, 55, 0.35);
+    }
+    
+    .gold-border {
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA771C 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .film-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      will-change: opacity, transform;
+      pointer-events: none;
+    }
+
+    /* Asimetrik Sahne Metinleri */
+    .scene-text-block {
+      will-change: opacity, transform;
+    }
+  </style>
+</head>
+<body class="selection:bg-[#D4AF37] selection:text-black">
+
+  <!-- İkon Uyumlu Minimalist Üst Navigasyon -->
+  <header class="fixed top-0 left-0 right-0 z-50 icon-glass">
+    <div class="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between text-xs tracking-tight">
+      <a href="#" class="flex items-center gap-3 group">
+        <img src="icon.png" alt="FiguMe 3D İkon" class="w-7 h-7 rounded-lg shadow-sm border border-[#D4AF37]/30 group-hover:scale-105 transition-transform duration-300">
+        <span class="font-bold text-sm text-[#F5F3EF] tracking-tight">FiguMe <span class="gold-gradient-text font-black">3D</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-[#8E9BAE] font-medium text-[13px]">
+        <a href="#film-stage" data-i18n="nav_film" class="hover:text-[#F3E5AB] transition-colors">Dönüşüm</a>
+        <a href="#interactive-3d" data-i18n="nav_3d" class="hover:text-[#F3E5AB] transition-colors">3D Deneyim</a>
+        <a href="#architecture" data-i18n="nav_arch" class="hover:text-[#F3E5AB] transition-colors">Mimari</a>
+        <a href="privacy.html" data-i18n="nav_privacy" class="hover:text-[#F3E5AB] transition-colors">Gizlilik</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <!-- Dil Seçici (TR / EN) -->
+        <button id="langToggle" aria-label="Dili Değiştir" class="px-3 py-1 rounded-full border border-[#D4AF37]/30 bg-[#0E1726]/80 text-[11px] font-bold text-[#E5C378] hover:border-[#D4AF37] hover:bg-[#0E1726] transition-all flex items-center gap-1 active:scale-95 cursor-pointer">
+          <span id="langCurrent">TR</span>
+          <span class="text-[#8E9BAE]/60">|</span>
+          <span id="langNext" class="text-[#8E9BAE]">EN</span>
+        </button>
+
+        <a href="#download" data-i18n="nav_download" class="bg-gradient-to-r from-[#D4AF37] via-[#E5C378] to-[#C8A261] hover:brightness-110 text-[#090E17] text-xs font-black px-4 py-1.5 rounded-full transition-all duration-300 shadow-md shadow-[#D4AF37]/20 active:scale-95">
+          App Store'dan İndir
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- 🎬 FİLM DOĞRUDAN EN BAŞTA BAŞLAR (KUTUSUZ, TAM EKRAN, ASİMETRİK BAŞLIKLAR) -->
+  <!-- ========================================================================= -->
+  <main id="film-stage" class="relative">
+    
+    <!-- 600vh Uzunlukta Geniş ve Akıcı Scroll Sahnesi -->
+    <div id="scrollTrack" class="h-[600vh] relative">
+      
+      <!-- Yapışkan Tam Ekran (Girdiğin Anda Karşına Çıkan Sahne) -->
+      <div class="sticky top-0 w-screen h-screen overflow-hidden bg-[#090E17] flex items-center justify-center">
+        
+        <!-- 1. Kare: Kadın Salonda Kahvesiyle -->
+        <img id="frame1" src="assets/film_1_woman.jpg" alt="Kadın Salonda" class="film-frame" style="z-index: 10;">
+
+        <!-- 2. Kare: Işık Çizgisiyle Masadaki Telefona Akış -->
+        <img id="frame2" src="assets/film_2_scan.jpg" alt="Işık Hattı Taraması" class="film-frame" style="z-index: 11; opacity: 0;">
+
+        <!-- 3. Kare: Adam Masadan Telefonu Alıp Kameraya Çeviriyor -->
+        <img id="frame3" src="assets/film_3_man.jpg" alt="Adam Telefonu Gösteriyor" class="film-frame" style="z-index: 12; opacity: 0;">
+
+        <!-- 4. Kare: Ekrandaki 3D FiguMe Biblosu (Yakın Çekim) -->
+        <img id="frame4" src="assets/film_4_figume.jpg" alt="FiguMe 3D Biblo" class="film-frame" style="z-index: 13; opacity: 0;">
+
+        <!-- Uygulama İkonunun Gece Mavisi Tonlarında Sinematik Renk Geçişi -->
+        <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#090E17] via-transparent to-[#090E17]/60" style="z-index: 20;"></div>
+        <div class="absolute inset-0 pointer-events-none bg-[#0E1726]/20 mix-blend-multiply" style="z-index: 21;"></div>
+
+        <!-- ===================================================================== -->
+        <!-- ASİMETRİK DAĞITILMIŞ ESTETİK BAŞLIKLAR (HER SAHNEDE FARKLI KÖŞEDE) -->
+        <!-- ===================================================================== -->
+
+        <!-- Sahne 1 Başlığı: SOL ÜST / ORTA (Minimalist, Sinematik Tipografi) -->
+        <div id="textScene1" class="scene-text-block absolute top-28 left-8 sm:left-16 max-w-lg pointer-events-none" style="z-index: 30;">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0E1726]/85 border border-[#D4AF37]/30 text-[10px] tracking-widest text-[#E5C378] font-bold uppercase mb-4 backdrop-blur-md">
+            <span>01</span>
+            <span class="w-1 h-1 rounded-full bg-[#D4AF37]"></span>
+            <span data-i18n="scene1_badge">Doğal Yaşam Alanı</span>
+          </div>
+          <h1 data-i18n="scene1_title" class="text-4xl sm:text-6xl font-black text-white tracking-tight leading-[1.05] drop-shadow-lg">
+            Kendi Anın.<br>
+            <span class="gold-gradient-text">Doğal Işık.</span>
+          </h1>
+          <p data-i18n="scene1_desc" class="text-xs sm:text-sm text-[#8E9BAE] mt-3 leading-relaxed max-w-sm drop-shadow">
+            Kullanıcı oturma odasında, gün ışığında duruyor. Sehpanın üzerindeki iPhone beklemede.
+          </p>
+        </div>
+
+        <!-- Sahne 2 Başlığı: SAĞ ÜST (Işık Çizgisi Akarken Sağ Köşede Belirir) -->
+        <div id="textScene2" class="scene-text-block absolute top-28 right-8 sm:right-16 max-w-md pointer-events-none text-right opacity-0" style="z-index: 30;">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0E1726]/85 border border-[#D4AF37]/30 text-[10px] tracking-widest text-[#E5C378] font-bold uppercase mb-4 backdrop-blur-md">
+            <span>02</span>
+            <span class="w-1 h-1 rounded-full bg-[#D4AF37]"></span>
+            <span data-i18n="scene2_badge">Apple Vision Analizi</span>
+          </div>
+          <h2 data-i18n="scene2_title" class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-[1.08] drop-shadow-lg">
+            Işık Hattı.<br>
+            <span class="gold-gradient-text">Telefona Giriş.</span>
+          </h2>
+          <p data-i18n="scene2_desc" class="text-xs sm:text-sm text-[#8E9BAE] mt-3 leading-relaxed max-w-sm ml-auto drop-shadow">
+            Aynı odada, kadından sehpadaki telefona akan altın rengi lazer kontur çizgisi silüeti ve kıyafet dokusunu iPhone'a aktarır.
+          </p>
+        </div>
+
+        <!-- Sahne 3 Başlığı: SOL ALT (Adam Gelip Telefonu Tuttuğunda Sol Tarafta) -->
+        <div id="textScene3" class="scene-text-block absolute bottom-20 left-8 sm:left-16 max-w-lg pointer-events-none opacity-0" style="z-index: 30;">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0E1726]/85 border border-[#D4AF37]/30 text-[10px] tracking-widest text-[#E5C378] font-bold uppercase mb-3 backdrop-blur-md">
+            <span>03</span>
+            <span class="w-1 h-1 rounded-full bg-[#D4AF37]"></span>
+            <span data-i18n="scene3_badge">Cihaz İçi Modelleme</span>
+          </div>
+          <h2 data-i18n="scene3_title" class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-[1.08] drop-shadow-lg">
+            Saniyeler İçinde.<br>
+            <span class="gold-gradient-text">Sana Doğru.</span>
+          </h2>
+          <p data-i18n="scene3_desc" class="text-xs sm:text-sm text-[#8E9BAE] mt-2 leading-relaxed max-w-sm drop-shadow">
+            Odaya giren adam sehpadaki iPhone'u alıp ekranını doğrudan sana doğru çeviriyor.
+          </p>
+        </div>
+
+        <!-- Sahne 4 Başlığı: SAĞ ORTA / ALT (3D Figür Belirdiğinde Sağ Tarafta) -->
+        <div id="textScene4" class="scene-text-block absolute bottom-20 right-8 sm:right-16 max-w-md pointer-events-none text-right opacity-0" style="z-index: 30;">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0E1726]/85 border border-[#D4AF37]/30 text-[10px] tracking-widest text-[#E5C378] font-bold uppercase mb-3 backdrop-blur-md">
+            <span>04</span>
+            <span class="w-1 h-1 rounded-full bg-[#D4AF37]"></span>
+            <span data-i18n="scene4_badge">Art-Toy Estetiği</span>
+          </div>
+          <h2 data-i18n="scene4_title" class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-[1.08] drop-shadow-lg">
+            Senin Figürün.<br>
+            <span class="gold-gradient-text">FiguMe 3D.</span>
+          </h2>
+          <p data-i18n="scene4_desc" class="text-xs sm:text-sm text-[#8E9BAE] mt-2 leading-relaxed max-w-sm ml-auto drop-shadow">
+            Aynı yeşil kazak, aynı saç dalgası ve stant üzerinde yaşayan, konuşan 3D koleksiyon biblon hazır!
+          </p>
+          <div class="mt-6 pointer-events-auto">
+            <a href="#download" class="inline-flex items-center gap-2 bg-gradient-to-r from-[#D4AF37] to-[#AA771C] text-[#090E17] text-xs font-black px-6 py-3 rounded-full shadow-xl shadow-[#D4AF37]/25 hover:scale-105 active:scale-95 transition-transform">
+              <span data-i18n="scene4_btn">Hemen Figürünü Yarat</span>
+              <span>→</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- 🎨 CANLI 360° ETKİLEŞİMLİ 3D BİBLO & APPLE AR QUICK LOOK -->
+  <!-- ========================================================================= -->
+  <section id="interactive-3d" class="py-24 px-6 max-w-6xl mx-auto relative z-20">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <span data-i18n="viewer_tag" class="text-xs font-bold tracking-widest uppercase gold-gradient-text">İnteraktif 3D Deneyim</span>
+      <h2 data-i18n="viewer_title" class="text-3xl sm:text-5xl font-extrabold text-white mt-3 tracking-tight">
+        Kendi Biblonu Döndür &amp; İncele.
+      </h2>
+      <p data-i18n="viewer_desc" class="text-[#8E9BAE] text-sm sm:text-base mt-4 font-normal leading-relaxed">
+        Parmağınla veya farenle 360° çevir. Fırçalanmış altın kaideyi, porselen dokuyu ve ışık kırılmalarını doğrudan keşfet.
+      </p>
+    </div>
+
+    <!-- 3D Canvas Kartı -->
+    <div class="icon-card rounded-3xl p-6 sm:p-10 relative overflow-hidden gold-glow border border-[#D4AF37]/25 flex flex-col lg:flex-row items-center gap-10">
+      
+      <!-- 3D Canvas Sahnesi -->
+      <div class="w-full lg:w-3/5 h-[420px] sm:h-[480px] rounded-2xl overflow-hidden relative bg-gradient-to-b from-[#090E17]/60 to-[#0E1726]/80 flex items-center justify-center border border-white/5 cursor-grab active:cursor-grabbing group">
+        <canvas id="figumeCanvas" class="w-full h-full block"></canvas>
+        
+        <!-- Etkileşim İpucu -->
+        <div class="absolute bottom-4 left-4 z-10 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#090E17]/85 border border-[#D4AF37]/25 backdrop-blur-md text-[11px] text-[#E5C378] font-medium pointer-events-none group-hover:opacity-0 transition-opacity">
+          <svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          <span data-i18n="drag_hint">360° Döndürmek için Sürükle</span>
+        </div>
+
+        <!-- 3D Yenile / Sıfırla Butonu -->
+        <button id="resetCamBtn" class="absolute top-4 right-4 z-10 px-3 py-1 rounded-full bg-[#090E17]/80 hover:bg-[#090E17] border border-[#D4AF37]/25 text-[11px] font-semibold text-[#8E9BAE] hover:text-white transition-colors backdrop-blur-md cursor-pointer">
+          ⟲ <span data-i18n="reset_view">Sıfırla</span>
+        </button>
+      </div>
+
+      <!-- Yan Kontroller & Apple AR Quick Look -->
+      <div class="w-full lg:w-2/5 flex flex-col justify-between space-y-6">
+        
+        <div>
+          <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-[#E5C378]" data-i18n="cust_title">Canlı Kişiselleştirme</span>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1 mb-2" data-i18n="cust_subtitle">Koleksiyonluk Kazak Paleti</h3>
+          <p class="text-xs sm:text-sm text-[#8E9BAE] leading-relaxed" data-i18n="cust_desc">
+            Apple Vision ten ve giysi taraması sonucunda figürünüzün giydiği örgüyü anında gerçek zamanlı renklendirebilirsin.
+          </p>
+
+          <!-- Renk Seçenekleri -->
+          <div class="mt-4 flex flex-wrap items-center gap-2.5">
+            <button class="color-btn active px-3.5 py-1.5 rounded-full border border-[#D4AF37] bg-[#7A9882]/20 text-white text-xs font-bold flex items-center gap-2 transition-transform hover:scale-105 cursor-pointer" data-color="#7A9882">
+              <span class="w-3 h-3 rounded-full bg-[#7A9882] shadow-sm"></span>
+              <span data-i18n="color_sage">Adaçayı Yeşili</span>
+            </button>
+            <button class="color-btn px-3.5 py-1.5 rounded-full border border-white/10 bg-[#0E1726] text-[#8E9BAE] text-xs font-bold flex items-center gap-2 transition-transform hover:scale-105 cursor-pointer" data-color="#0E1726">
+              <span class="w-3 h-3 rounded-full bg-[#0E1726] border border-white/20 shadow-sm"></span>
+              <span data-i18n="color_navy">Gece Mavisi</span>
+            </button>
+            <button class="color-btn px-3.5 py-1.5 rounded-full border border-white/10 bg-[#D4AF37]/20 text-[#8E9BAE] text-xs font-bold flex items-center gap-2 transition-transform hover:scale-105 cursor-pointer" data-color="#D4AF37">
+              <span class="w-3 h-3 rounded-full bg-[#D4AF37] shadow-sm"></span>
+              <span data-i18n="color_gold">Şampanya Altını</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Apple AR Quick Look Bölümü -->
+        <div class="p-6 rounded-2xl bg-[#090E17]/85 border border-[#D4AF37]/35 relative overflow-hidden">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#E5C378] text-[10px] font-bold tracking-wider uppercase mb-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37] animate-pulse"></span>
+            <span data-i18n="ar_badge">Apple AR Quick Look</span>
+          </div>
+
+          <h4 class="text-base sm:text-lg font-bold text-white tracking-tight" data-i18n="ar_title">
+            Odanda Canlı Gör
+          </h4>
+          <p class="text-xs text-[#8E9BAE] mt-1 leading-relaxed" data-i18n="ar_desc">
+            iPhone veya iPad kameranla masanın üstüne altın standıyla yerleştir. Gerçek ışıklandırma ve fiziksel ölçekle biblonu canlı izle.
+          </p>
+
+          <!-- Resmi Apple AR Tetikleyici Bağlantısı -->
+          <div class="mt-4">
+            <a rel="ar" href="assets/figume.usdz" class="inline-flex items-center gap-2.5 bg-gradient-to-r from-[#D4AF37] to-[#AA771C] text-[#090E17] text-xs font-black px-5 py-2.5 rounded-full shadow-lg shadow-[#D4AF37]/20 hover:scale-105 active:scale-95 transition-transform">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+              <span data-i18n="ar_button">AR Olarak Odaya Koy (USDZ)</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- APPLE VE İKON RENKLERİYLE BENTO GRID (GECE MAVİSİ & ŞAMPANYA ALTINI) -->
+  <!-- ========================================================================= -->
+  <section id="architecture" class="py-32 px-6 max-w-6xl mx-auto relative z-20">
+    <div class="text-center max-w-2xl mx-auto mb-20">
+      <span class="text-xs font-bold tracking-widest uppercase gold-gradient-text">Donanım ve Mühendislik</span>
+      <h2 class="text-3xl sm:text-5xl font-extrabold text-white mt-3 tracking-tight">
+        Detayların Kusursuz Zarafeti.
+      </h2>
+      <p class="text-[#8E9BAE] text-base mt-4 font-normal">
+        FiguMe 3D, Apple platformunun en saf donanım yetenekleriyle bir sanat eseri gibi işlenir.
+      </p>
+    </div>
+
+    <!-- Bento Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      
+      <!-- Büyük Kart: Vision & Spektrum -->
+      <div class="md:col-span-2 icon-card p-8 sm:p-10 rounded-3xl flex flex-col justify-between transition-all duration-300">
+        <div>
+          <span class="text-xs font-bold text-[#D4AF37] uppercase tracking-wider">Apple Vision Altyapısı</span>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-white mt-2 mb-4 tracking-tight">
+            Kırpılmış Medyan Analizi &amp; Açı Telafisi
+          </h3>
+          <p class="text-[#8E9BAE] text-sm sm:text-base leading-relaxed max-w-xl font-normal">
+            Kafa yöneliminiz (Yaw &amp; Roll) ne olursa olsun yüz açısı hesaplanır. Flaş patlamalarını ve boyun gölgelerini ayıklayan kırpılmış medyan filtresi, ten pigmentinizi ve örgü kazağınızı pürüzsüzce 3D modele dönüştürür.
+          </p>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-white/5 flex items-center gap-8 text-xs text-[#8E9BAE]">
+          <div><span class="block text-white font-bold text-lg">sRGB</span>Garantili Doğal Gamut</div>
+          <div><span class="block text-white font-bold text-lg">12×12</span>Doygunluk Izgarası</div>
+          <div><span class="block text-[#D4AF37] font-bold text-lg">0ms</span>Bulutsuz Yerel Hız</div>
+        </div>
+      </div>
+
+      <!-- Kart: Hayvan İskelet Ayrıştırma -->
+      <div class="icon-card p-8 rounded-3xl flex flex-col justify-between transition-all duration-300">
+        <div>
+          <span class="text-xs font-bold text-[#E5C378] uppercase tracking-wider">Tür Sınıflandırma</span>
+          <h3 class="text-xl font-bold text-white mt-2 mb-3">
+            3D Köpek &amp; Kedi Mimarisi
+          </h3>
+          <p class="text-[#8E9BAE] text-sm leading-relaxed font-normal">
+            Evcil hayvan fotoğrafları insanlardan otomatik olarak ayrılır. Dökümlü köpek kulakları, ıslak burun düğmesi ve hızlı sallanan neşeli kuyruk fiziği yüklenir.
+          </p>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-white/5 text-xs text-[#8E9BAE]">
+          <span class="text-[#E5C378] font-semibold">SceneKit PBR</span> Metalik yansımalar ve fizik.
+        </div>
+      </div>
+
+      <!-- Kart: Kristal Ses Motoru -->
+      <div class="icon-card p-8 rounded-3xl flex flex-col justify-between transition-all duration-300">
+        <div>
+          <span class="text-xs font-bold text-[#D4AF37] uppercase tracking-wider">AVAudioEngine</span>
+          <h3 class="text-xl font-bold text-white mt-2 mb-3">
+            Sıfır İlk Hece Kaybı
+          </h3>
+          <p class="text-[#8E9BAE] text-sm leading-relaxed font-normal">
+            90 milisaniyelik ön-tampon (pre-roll buffer) ile kullanıcı konuşmaya başladığı anda ilk ünsüz harf dahi korunur. Akıllı gürültü filtresiyle kristal netliğinde tekrarlar.
+          </p>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-white/5 text-xs text-[#8E9BAE]">
+          <span class="text-[#E5C378] font-semibold">+540 Cent</span> Sevimli tizleştirme frekansı.
+        </div>
+      </div>
+
+      <!-- Büyük Kart: Cihaz İçi Gizlilik -->
+      <div class="md:col-span-2 icon-card p-8 sm:p-10 rounded-3xl flex flex-col justify-between transition-all duration-300">
+        <div>
+          <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Ödün Vermeyen Gizlilik</span>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-white mt-2 mb-4 tracking-tight">
+            Fotoğraf ve Sesleriniz Yalnızca Sizin Telefonunuzda.
+          </h3>
+          <p class="text-[#8E9BAE] text-sm sm:text-base leading-relaxed max-w-xl font-normal">
+            FiguMe 3D harici sunuculara veya buluta hiçbir veri göndermez. Kamera görüntüleri ve sesler anında cihazınızın işlemcisinde işlenir ve geçici bellekten silinir.
+          </p>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-white/5 flex items-center gap-8 text-xs text-[#8E9BAE]">
+          <div><span class="block text-emerald-400 font-bold text-lg">On-Device</span>%100 Yerel İşleme</div>
+          <div><span class="block text-white font-bold text-lg">Sıfır</span>Veri İletimi</div>
+          <div><span class="block text-[#D4AF37] font-bold text-lg">App Store</span>Onaylı Güvenlik</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- APP STORE İNDİRME ALANI (ŞAMPANYA ALTINI VE GECE MAVİSİ VİTRİNİ) -->
+  <!-- ========================================================================= -->
+  <section class="py-28 px-6 text-center border-t border-[#D4AF37]/15 relative z-20" id="download">
+    <div class="max-w-3xl mx-auto">
+      <img src="icon.png" alt="FiguMe 3D" class="w-20 h-20 rounded-3xl mx-auto mb-8 shadow-2xl border border-[#D4AF37]/30 gold-glow">
+      
+      <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-5">
+        Kendi Figürünüzle Tanışın.
+      </h2>
+      
+      <p class="text-[#8E9BAE] text-base sm:text-lg mb-10 max-w-xl mx-auto font-normal">
+        FiguMe 3D'yi App Store'dan ücretsiz indirin, kendinizi ve evcil hayvanınızı 3D koleksiyonunuza ekleyin.
+      </p>
+
+      <a href="#" class="inline-flex items-center gap-3 bg-gradient-to-r from-[#D4AF37] via-[#E5C378] to-[#AA771C] text-[#090E17] font-black px-9 py-4 rounded-full text-base transition-all hover:scale-105 active:scale-95 shadow-xl shadow-[#D4AF37]/25">
+        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+          <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 0.92-2.85-.9.04-1.99.6-2.64 1.35-.58.67-1.08 1.74-.95 2.77 1 .08 2.05-.51 2.67-1.27z"/>
+        </svg>
+        <span>App Store'da Ücretsiz İndir</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Minimalist Gece Mavisi Footer -->
+  <footer class="border-t border-white/5 py-12 px-6 text-xs text-[#8E9BAE] relative z-20">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <span class="text-white font-semibold">FiguMe 3D</span>
+        <span>•</span>
+        <span>Geliştirici: Mehmet Karabulut</span>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <a href="privacy.html" class="hover:text-[#F3E5AB] transition-colors">
+          Gizlilik Politikası (Privacy Policy)
+        </a>
+      </div>
+    </div>
+    <div class="max-w-6xl mx-auto mt-6 text-center sm:text-left text-[#555558]">
+      &copy; 2026 Mehmet Karabulut. Tüm hakları saklıdır. Apple, iPhone, Apple Vision ve SceneKit, Apple Inc.'in ticari markalarıdır.
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- KESİNTİSİZ FİLM VE ASİMETRİK METİN GEÇİŞLERİ MOTORU (120HZ AKICI MOTOR) -->
+  <!-- ========================================================================= -->
+  <script>
+    const track = document.getElementById('scrollTrack');
+    const f1 = document.getElementById('frame1');
+    const f2 = document.getElementById('frame2');
+    const f3 = document.getElementById('frame3');
+    const f4 = document.getElementById('frame4');
+
+    const t1 = document.getElementById('textScene1');
+    const t2 = document.getElementById('textScene2');
+    const t3 = document.getElementById('textScene3');
+    const t4 = document.getElementById('textScene4');
+
+    let currentProgress = 0;
+    let targetProgress = 0;
+    let isRunning = false;
+
+    function smoothstep(min, max, value) {
+      const x = Math.max(0, Math.min(1, (value - min) / (max - min)));
+      return x * x * (3 - 2 * x);
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function calculateProgress() {
+      const rect = track.getBoundingClientRect();
+      const maxScroll = track.offsetHeight - window.innerHeight;
+      if (maxScroll <= 0) return 0;
+      const currentScroll = -rect.top;
+      return Math.max(0, Math.min(1, currentScroll / maxScroll));
+    }
+
+    function renderScene(p) {
+      // 1. Kare (Kadın Salonda)
+      const f1Fade = smoothstep(0.22, 0.38, p);
+      const f1Alpha = 1 - f1Fade;
+      f1.style.opacity = f1Alpha.toFixed(3);
+      f1.style.transform = `scale(${(1.0 + p * 0.12).toFixed(4)})`;
+
+      // 2. Kare (Işık Taraması Masaya Akış)
+      const f2In = smoothstep(0.18, 0.32, p);
+      const f2Out = smoothstep(0.52, 0.68, p);
+      const f2Alpha = f2In * (1 - f2Out);
+      f2.style.opacity = f2Alpha.toFixed(3);
+      const f2Zoom = clamp((p - 0.18) / 0.50, 0, 1);
+      f2.style.transform = `scale(${(1.0 + f2Zoom * 0.09).toFixed(4)})`;
+
+      // 3. Kare (Adam Telefonu Alıp Kameraya Gösteriyor)
+      const f3In = smoothstep(0.50, 0.64, p);
+      const f3Out = smoothstep(0.80, 0.94, p);
+      const f3Alpha = f3In * (1 - f3Out);
+      f3.style.opacity = f3Alpha.toFixed(3);
+      const f3Zoom = clamp((p - 0.50) / 0.44, 0, 1);
+      f3.style.transform = `scale(${(1.0 + f3Zoom * 0.09).toFixed(4)})`;
+
+      // 4. Kare (Yakın Çekim 3D Figür)
+      const f4In = smoothstep(0.78, 0.92, p);
+      f4.style.opacity = f4In.toFixed(3);
+      const f4Zoom = clamp((p - 0.78) / 0.22, 0, 1);
+      f4.style.transform = `scale(${(1.0 + f4Zoom * 0.12).toFixed(4)})`;
+
+      // --- ASİMETRİK METİNLER (KUSURSUZ AKIŞ VE GEÇİŞLER) ---
+
+      // Metin 1: Sol Üst
+      const t1Alpha = 1 - smoothstep(0.14, 0.26, p);
+      t1.style.opacity = t1Alpha.toFixed(3);
+      t1.style.transform = `translateY(${(-24 * (1 - t1Alpha)).toFixed(1)}px)`;
+
+      // Metin 2: Sağ Üst
+      const t2In = smoothstep(0.20, 0.32, p);
+      const t2Out = 1 - smoothstep(0.48, 0.60, p);
+      const t2Alpha = t2In * t2Out;
+      t2.style.opacity = t2Alpha.toFixed(3);
+      t2.style.transform = `translateY(${((1 - t2In) * 20 - (1 - t2Out) * 20).toFixed(1)}px)`;
+
+      // Metin 3: Sol Alt
+      const t3In = smoothstep(0.52, 0.64, p);
+      const t3Out = 1 - smoothstep(0.76, 0.86, p);
+      const t3Alpha = t3In * t3Out;
+      t3.style.opacity = t3Alpha.toFixed(3);
+      t3.style.transform = `translateY(${((1 - t3In) * 20 - (1 - t3Out) * 20).toFixed(1)}px)`;
+
+      // Metin 4: Sağ Alt
+      const t4In = smoothstep(0.80, 0.92, p);
+      t4.style.opacity = t4In.toFixed(3);
+      t4.style.transform = `translateY(${((1 - t4In) * 24).toFixed(1)}px)`;
+      t4.style.pointerEvents = t4In > 0.4 ? 'auto' : 'none';
+    }
+
+    function animLoop() {
+      const diff = targetProgress - currentProgress;
+      if (Math.abs(diff) > 0.0005) {
+        currentProgress += diff * 0.12; // İpeksi kayma katsayısı
+        renderScene(currentProgress);
+      } else if (currentProgress !== targetProgress) {
+        currentProgress = targetProgress;
+        renderScene(currentProgress);
+      }
+
+      requestAnimationFrame(animLoop);
+    }
+
+    function onScroll() {
+      targetProgress = calculateProgress();
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', () => {
+      targetProgress = calculateProgress();
+    });
+
+    // Başlangıç durumu
+    targetProgress = calculateProgress();
+    currentProgress = targetProgress;
+    renderScene(currentProgress);
+    requestAnimationFrame(animLoop);
+
+    // ==========================================
+    // 🎨 3D THREE.JS FİGÜRİN CANVASI (360° ORBIT)
+    // ==========================================
+    function init3DViewer() {
+      const canvas = document.getElementById('figumeCanvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      const container = canvas.parentElement;
+      let width = container.clientWidth;
+      let height = container.clientHeight;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+      camera.position.set(0, 0.6, 4.4);
+
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // Stüdyo Işıkları
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+      scene.add(ambientLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfffaed, 1.8);
+      keyLight.position.set(3, 4, 4);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.3);
+      rimLight.position.set(-3, 3, -3);
+      scene.add(rimLight);
+
+      const goldFillLight = new THREE.PointLight(0xd4af37, 1.2, 8);
+      goldFillLight.position.set(0, -0.8, 2);
+      scene.add(goldFillLight);
+
+      // Model Grubu
+      const figumeGroup = new THREE.Group();
+      scene.add(figumeGroup);
+
+      // 1. Altın Kaide (Pedestal)
+      const pedestalGeo = new THREE.CylinderGeometry(1.2, 1.25, 0.16, 48);
+      const goldPedestalMat = new THREE.MeshStandardMaterial({
+        color: 0xd4af37,
+        metalness: 0.88,
+        roughness: 0.22
+      });
+      const pedestal = new THREE.Mesh(pedestalGeo, goldPedestalMat);
+      pedestal.position.y = -0.9;
+      figumeGroup.add(pedestal);
+
+      // Kaide Vurgu Halkası
+      const ringGeo = new THREE.TorusGeometry(1.22, 0.025, 16, 64);
+      const ringMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.1 });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = -0.82;
+      figumeGroup.add(ring);
+
+      // 2. Bacaklar
+      const legMat = new THREE.MeshStandardMaterial({ color: 0x090e17, roughness: 0.5 });
+      const legGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.35, 24);
+      const leftLeg = new THREE.Mesh(legGeo, legMat);
+      leftLeg.position.set(-0.24, -0.65, 0);
+      figumeGroup.add(leftLeg);
+
+      const rightLeg = new THREE.Mesh(legGeo, legMat);
+      rightLeg.position.set(0.24, -0.65, 0);
+      figumeGroup.add(rightLeg);
+
+      // Ayakkabılar
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf5f3ef, roughness: 0.3 });
+      const shoeGeo = new THREE.BoxGeometry(0.18, 0.12, 0.28);
+      const leftShoe = new THREE.Mesh(shoeGeo, shoeMat);
+      leftShoe.position.set(-0.24, -0.82, 0.05);
+      figumeGroup.add(leftShoe);
+      const rightShoe = new THREE.Mesh(shoeGeo, shoeMat);
+      rightShoe.position.set(0.24, -0.82, 0.05);
+      figumeGroup.add(rightShoe);
+
+      // 3. Gövde & Kazak
+      const sweaterMat = new THREE.MeshStandardMaterial({
+        color: 0x7a9882,
+        roughness: 0.72,
+        metalness: 0.08
+      });
+      const torsoGeo = new THREE.CylinderGeometry(0.46, 0.50, 0.65, 32);
+      const torso = new THREE.Mesh(torsoGeo, sweaterMat);
+      torso.position.y = -0.22;
+      figumeGroup.add(torso);
+
+      // Kollar
+      const armGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.48, 24);
+      const leftArm = new THREE.Mesh(armGeo, sweaterMat);
+      leftArm.position.set(-0.54, -0.22, 0.05);
+      leftArm.rotation.z = Math.PI / 7;
+      figumeGroup.add(leftArm);
+
+      const rightArm = new THREE.Mesh(armGeo, sweaterMat);
+      rightArm.position.set(0.54, -0.22, 0.05);
+      rightArm.rotation.z = -Math.PI / 7;
+      figumeGroup.add(rightArm);
+
+      // Minik Altın Kahve Kupası (Filmle uyumlu!)
+      const cupGeo = new THREE.CylinderGeometry(0.09, 0.07, 0.16, 16);
+      const cupMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.8, roughness: 0.25 });
+      const cup = new THREE.Mesh(cupGeo, cupMat);
+      cup.position.set(0.52, -0.38, 0.2);
+      figumeGroup.add(cup);
+
+      // 4. Kafa (Chibi Porselen Cilt)
+      const headGeo = new THREE.SphereGeometry(0.68, 36, 36);
+      const skinMat = new THREE.MeshStandardMaterial({
+        color: 0xfdf2e9,
+        roughness: 0.42,
+        metalness: 0.02
+      });
+      const head = new THREE.Mesh(headGeo, skinMat);
+      head.position.y = 0.48;
+      figumeGroup.add(head);
+
+      // Gözler
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.1 });
+      const eyeGeo = new THREE.SphereGeometry(0.11, 24, 24);
+      const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+      leftEye.position.set(-0.25, 0.52, 0.6);
+      figumeGroup.add(leftEye);
+      const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+      rightEye.position.set(0.25, 0.52, 0.6);
+      figumeGroup.add(rightEye);
+
+      // Göz Parıltısı
+      const catchMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const catchGeo = new THREE.SphereGeometry(0.035, 12, 12);
+      const leftCatch = new THREE.Mesh(catchGeo, catchMat);
+      leftCatch.position.set(-0.22, 0.55, 0.69);
+      figumeGroup.add(leftCatch);
+      const rightCatch = new THREE.Mesh(catchGeo, catchMat);
+      rightCatch.position.set(0.28, 0.55, 0.69);
+      figumeGroup.add(rightCatch);
+
+      // Yanak Allığı (Blush)
+      const blushMat = new THREE.MeshBasicMaterial({ color: 0xff8ba7, transparent: true, opacity: 0.38 });
+      const blushGeo = new THREE.CircleGeometry(0.10, 24);
+      const leftBlush = new THREE.Mesh(blushGeo, blushMat);
+      leftBlush.position.set(-0.38, 0.42, 0.58);
+      leftBlush.rotation.y = -Math.PI / 6;
+      figumeGroup.add(leftBlush);
+      const rightBlush = new THREE.Mesh(blushGeo, blushMat);
+      rightBlush.position.set(0.38, 0.42, 0.58);
+      rightBlush.rotation.y = Math.PI / 6;
+      figumeGroup.add(rightBlush);
+
+      // 5. Dalgalı Saç
+      const hairMat = new THREE.MeshStandardMaterial({
+        color: 0x4a3525,
+        roughness: 0.65,
+        metalness: 0.1
+      });
+      const hairGeo = new THREE.SphereGeometry(0.72, 32, 32, 0, Math.PI * 2, 0, Math.PI / 1.7);
+      const hair = new THREE.Mesh(hairGeo, hairMat);
+      hair.position.set(0, 0.58, -0.05);
+      hair.rotation.x = -0.15;
+      figumeGroup.add(hair);
+
+      // Ön Kahküller
+      const bangGeo = new THREE.CylinderGeometry(0.09, 0.16, 0.38, 16);
+      const leftBang = new THREE.Mesh(bangGeo, hairMat);
+      leftBang.position.set(-0.34, 0.9, 0.4);
+      leftBang.rotation.z = -0.6;
+      figumeGroup.add(leftBang);
+
+      const rightBang = new THREE.Mesh(bangGeo, hairMat);
+      rightBang.position.set(0.34, 0.9, 0.4);
+      rightBang.rotation.z = 0.6;
+      figumeGroup.add(rightBang);
+
+      // 360° Döndürme & Etkileşim
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+      let targetRotY = 0;
+      let targetRotX = 0;
+
+      function onPointerDown(e) {
+        isDragging = true;
+        prevX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+        prevY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging) return;
+        const x = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+        const y = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+        const deltaX = x - prevX;
+        const deltaY = y - prevY;
+
+        targetRotY += deltaX * 0.012;
+        targetRotX += deltaY * 0.008;
+        targetRotX = Math.max(-0.35, Math.min(0.35, targetRotX));
+
+        prevX = x;
+        prevY = y;
+      }
+
+      function onPointerUp() {
+        isDragging = false;
+      }
+
+      container.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+
+      container.addEventListener('touchstart', onPointerDown, { passive: true });
+      window.addEventListener('touchmove', onPointerMove, { passive: true });
+      window.addEventListener('touchend', onPointerUp);
+
+      // Sıfırla Butonu
+      const resetBtn = document.getElementById('resetCamBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          targetRotY = 0;
+          targetRotX = 0;
+        });
+      }
+
+      // Renk Değiştirici Butonlar
+      document.querySelectorAll('.color-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.color-btn').forEach(b => {
+            b.classList.remove('active', 'border-[#D4AF37]', 'text-white');
+            b.classList.add('border-white/10', 'text-[#8E9BAE]');
+          });
+          btn.classList.add('active', 'border-[#D4AF37]', 'text-white');
+          btn.classList.remove('border-white/10', 'text-[#8E9BAE]');
+          
+          const hex = btn.getAttribute('data-color');
+          if (hex) {
+            sweaterMat.color.set(hex);
+          }
+        });
+      });
+
+      // Animasyon Döngüsü
+      function render3D() {
+        requestAnimationFrame(render3D);
+
+        if (!isDragging) {
+          targetRotY += 0.005; // Yavaşça kendi ekseninde süzülme
+        }
+
+        figumeGroup.rotation.y += (targetRotY - figumeGroup.rotation.y) * 0.08;
+        figumeGroup.rotation.x += (targetRotX - figumeGroup.rotation.x) * 0.08;
+
+        renderer.render(scene, camera);
+      }
+      render3D();
+
+      // Resize
+      window.addEventListener('resize', () => {
+        width = container.clientWidth;
+        height = container.clientHeight;
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height);
+      });
+    }
+
+    // ==========================================
+    // 🌐 ÇOKLU DİL MOTORU (TR / EN)
+    // ==========================================
+    const i18n = {
+      tr: {
+        nav_film: "Dönüşüm",
+        nav_3d: "3D Deneyim",
+        nav_arch: "Mimari",
+        nav_privacy: "Gizlilik",
+        nav_download: "App Store'dan İndir",
+        scene1_badge: "Doğal Yaşam Alanı",
+        scene1_title: "Kendi Anın.<br><span class=\"gold-gradient-text\">Doğal Işık.</span>",
+        scene1_desc: "Kullanıcı oturma odasında, gün ışığında duruyor. Sehpanın üzerindeki iPhone beklemede.",
+        scene2_badge: "Apple Vision Analizi",
+        scene2_title: "Işık Hattı.<br><span class=\"gold-gradient-text\">Telefona Giriş.</span>",
+        scene2_desc: "Aynı odada, kadından sehpadaki telefona akan altın rengi lazer kontur çizgisi silüeti ve kıyafet dokusunu iPhone'a aktarır.",
+        scene3_badge: "Cihaz İçi Modelleme",
+        scene3_title: "Saniyeler İçinde.<br><span class=\"gold-gradient-text\">Sana Doğru.</span>",
+        scene3_desc: "Odaya giren adam sehpadaki iPhone'u alıp ekranını doğrudan sana doğru çeviriyor.",
+        scene4_badge: "Art-Toy Estetiği",
+        scene4_title: "Senin Figürün.<br><span class=\"gold-gradient-text\">FiguMe 3D.</span>",
+        scene4_desc: "Aynı yeşil kazak, aynı saç dalgası ve stant üzerinde yaşayan, konuşan 3D koleksiyon biblon hazır!",
+        scene4_btn: "Hemen Figürünü Yarat",
+        viewer_tag: "İnteraktif 3D Deneyim",
+        viewer_title: "Kendi Biblonu Döndür &amp; İncele.",
+        viewer_desc: "Parmağınla veya farenle 360° çevir. Fırçalanmış altın kaideyi, porselen dokuyu ve ışık kırılmalarını doğrudan keşfet.",
+        drag_hint: "360° Döndürmek için Sürükle",
+        reset_view: "Sıfırla",
+        cust_title: "Canlı Kişiselleştirme",
+        cust_subtitle: "Koleksiyonluk Kazak Paleti",
+        cust_desc: "Apple Vision ten ve giysi taraması sonucunda figürünüzün giydiği örgüyü anında gerçek zamanlı renklendirebilirsin.",
+        color_sage: "Adaçayı Yeşili",
+        color_navy: "Gece Mavisi",
+        color_gold: "Şampanya Altını",
+        ar_badge: "Apple AR Quick Look",
+        ar_title: "Odanda Canlı Gör",
+        ar_desc: "iPhone veya iPad kameranla masanın üstüne altın standıyla yerleştir. Gerçek ışıklandırma ve fiziksel ölçekle biblonu canlı izle.",
+        ar_button: "AR Olarak Odaya Koy (USDZ)"
+      },
+      en: {
+        nav_film: "Transformation",
+        nav_3d: "3D Experience",
+        nav_arch: "Architecture",
+        nav_privacy: "Privacy",
+        nav_download: "Download on App Store",
+        scene1_badge: "Natural Living Space",
+        scene1_title: "Your Moment.<br><span class=\"gold-gradient-text\">Natural Light.</span>",
+        scene1_desc: "Standing in the loft living room under daylight. The iPhone rests on the coffee table on standby.",
+        scene2_badge: "Apple Vision Analysis",
+        scene2_title: "Light Contour.<br><span class=\"gold-gradient-text\">Entering iPhone.</span>",
+        scene2_desc: "In the same room, a golden laser contour streams from the subject into the phone, capturing silhouette and knit texture.",
+        scene3_badge: "On-Device Modeling",
+        scene3_title: "In Seconds.<br><span class=\"gold-gradient-text\">Facing You.</span>",
+        scene3_desc: "The man enters the foreground, picks up the iPhone from the table, and turns the screen directly toward you.",
+        scene4_badge: "Art-Toy Aesthetic",
+        scene4_title: "Your Figurine.<br><span class=\"gold-gradient-text\">FiguMe 3D.</span>",
+        scene4_desc: "The exact green knit, the same wavy hair, and a living, talking 3D collectible figurine standing ready on its pedestal!",
+        scene4_btn: "Create Your Figurine Now",
+        viewer_tag: "Interactive 3D Experience",
+        viewer_title: "Spin &amp; Explore Your Figurine.",
+        viewer_desc: "Drag with your finger or mouse to rotate 360°. Experience brushed champagne gold reflections, porcelain finish, and studio lighting.",
+        drag_hint: "Drag to Rotate 360°",
+        reset_view: "Reset View",
+        cust_title: "Live Customization",
+        cust_subtitle: "Collectible Knit Palette",
+        cust_desc: "Apple Vision captures your skin and clothing tones, instantly rendering custom knit colors in real time.",
+        color_sage: "Sage Green",
+        color_navy: "Midnight Navy",
+        color_gold: "Champagne Gold",
+        ar_badge: "Apple AR Quick Look",
+        ar_title: "View Live in Your Room",
+        ar_desc: "Place the collectible on your desk with its golden pedestal using your iPhone or iPad camera.",
+        ar_button: "Launch in AR (USDZ)"
+      }
+    };
+
+    let currentLang = localStorage.getItem('figume_lang') || 'tr';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('figume_lang', lang);
+
+      const dict = i18n[lang] || i18n['tr'];
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      const langCurrSpan = document.getElementById('langCurrent');
+      const langNextSpan = document.getElementById('langNext');
+      if (langCurrSpan && langNextSpan) {
+        if (lang === 'tr') {
+          langCurrSpan.textContent = 'TR';
+          langNextSpan.textContent = 'EN';
+        } else {
+          langCurrSpan.textContent = 'EN';
+          langNextSpan.textContent = 'TR';
+        }
+      }
+
+      document.documentElement.lang = lang;
+    }
+
+    const langToggle = document.getElementById('langToggle');
+    if (langToggle) {
+      langToggle.addEventListener('click', () => {
+        setLanguage(currentLang === 'tr' ? 'en' : 'tr');
+      });
+    }
+
+    // Başlatıcılar
+    setLanguage(currentLang);
+    init3DViewer();
+  </script>
+
+</body>
+</html>

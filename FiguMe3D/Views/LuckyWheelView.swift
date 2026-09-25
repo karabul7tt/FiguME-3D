@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 struct WheelSlice: Identifiable {
     let id = UUID()

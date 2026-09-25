@@ -31,6 +31,9 @@
 		1122 /* AvatarFeatureExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1023 /* AvatarFeatureExtractor.swift */; };
 		1123 /* Roblox3DSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1024 /* Roblox3DSceneView.swift */; };
 		1124 /* CameraPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1025 /* CameraPickerView.swift */; };
+		1125 /* BlindBoxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1026 /* BlindBoxView.swift */; };
+		1126 /* StickerPackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1027 /* StickerPackView.swift */; };
+		1127 /* WidgetDataSharing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1028 /* WidgetDataSharing.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -60,6 +63,9 @@
 		1023 /* AvatarFeatureExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarFeatureExtractor.swift; sourceTree = "<group>"; };
 		1024 /* Roblox3DSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Roblox3DSceneView.swift; sourceTree = "<group>"; };
 		1025 /* CameraPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPickerView.swift; sourceTree = "<group>"; };
+		1026 /* BlindBoxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlindBoxView.swift; sourceTree = "<group>"; };
+		1027 /* StickerPackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickerPackView.swift; sourceTree = "<group>"; };
+		1028 /* WidgetDataSharing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDataSharing.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -137,6 +143,8 @@
 				1012 /* ClosetView.swift */,
 				1013 /* LuckyWheelView.swift */,
 				1014 /* MiniGameView.swift */,
+				1026 /* BlindBoxView.swift */,
+				1027 /* StickerPackView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -147,6 +155,7 @@
 				1006 /* HapticsManager.swift */,
 				1007 /* ParticleEmitter.swift */,
 				1025 /* CameraPickerView.swift */,
+				1028 /* WidgetDataSharing.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -253,6 +262,9 @@
 				1112 /* ClosetView.swift in Sources */,
 				1113 /* LuckyWheelView.swift in Sources */,
 				1114 /* MiniGameView.swift in Sources */,
+				1125 /* BlindBoxView.swift in Sources */,
+				1126 /* StickerPackView.swift in Sources */,
+				1127 /* WidgetDataSharing.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
