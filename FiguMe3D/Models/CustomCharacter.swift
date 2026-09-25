@@ -181,6 +181,7 @@ class CharacterManager: ObservableObject {
     
     @Published var characters: [CustomCharacter] = []
     @Published var activeCharacter: CustomCharacter
+    private var cloudSyncCancellable: AnyCancellable?
     
     nonisolated static var charactersDirectory: URL {
         let paths = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
@@ -229,6 +230,13 @@ class CharacterManager: ObservableObject {
         self.characters = [defaultFiguMe, defaultCat, defaultHorse]
         
         loadSavedCharacters()
+        
+        cloudSyncCancellable = NotificationCenter.default.publisher(for: NSNotification.Name("FiguMeCloudDataDidUpdate"))
+            .sink { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    self?.loadSavedCharacters()
+                }
+            }
     }
     
     @MainActor
@@ -306,13 +314,15 @@ class CharacterManager: ObservableObject {
     @MainActor
     func saveCharactersList() {
         if let data = try? JSONEncoder().encode(characters) {
+            FiguMePersistenceManager.shared.saveCharactersData(data)
             UserDefaults.standard.set(data, forKey: "FiguMe_CustomCharacters")
         }
     }
     
     @MainActor
     private func loadSavedCharacters() {
-        if let data = UserDefaults.standard.data(forKey: "FiguMe_CustomCharacters"),
+        let data = FiguMePersistenceManager.shared.loadCharactersData() ?? UserDefaults.standard.data(forKey: "FiguMe_CustomCharacters")
+        if let data = data,
            let list = try? JSONDecoder().decode([CustomCharacter].self, from: data) {
             self.characters = list
             if let first = list.first {

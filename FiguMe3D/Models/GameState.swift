@@ -45,10 +45,15 @@ class GameState: ObservableObject {
     
     private var decayTimer: AnyCancellable?
     private var speechTimer: AnyCancellable?
+    private var cloudSyncCancellable: AnyCancellable?
     
     init() {
         loadData()
         startDecayTimer()
+        cloudSyncCancellable = NotificationCenter.default.publisher(for: NSNotification.Name("FiguMeCloudDataDidUpdate"))
+            .sink { [weak self] _ in
+                self?.loadData()
+            }
     }
     
     func showSpeech(_ text: String, duration: TimeInterval = 3.0) {
@@ -135,8 +140,7 @@ class GameState: ObservableObject {
     }
     
     private func loadData() {
-        if let saved = UserDefaults.standard.data(forKey: "FiguMe_State"),
-           let dict = try? JSONSerialization.jsonObject(with: saved) as? [String: Any] {
+        if let dict = FiguMePersistenceManager.shared.loadGameState() ?? (UserDefaults.standard.data(forKey: "FiguMe_State").flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }) {
             hunger = dict["hunger"] as? Double ?? 80.0
             happiness = dict["happiness"] as? Double ?? 90.0
             energy = dict["energy"] as? Double ?? 85.0
@@ -165,6 +169,7 @@ class GameState: ObservableObject {
             "currentAccessory": currentAccessory,
             "currentRoomTheme": currentRoomTheme
         ]
+        FiguMePersistenceManager.shared.saveGameState(dict: dict)
         if let data = try? JSONSerialization.data(withJSONObject: dict) {
             UserDefaults.standard.set(data, forKey: "FiguMe_State")
         }

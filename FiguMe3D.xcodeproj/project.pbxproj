@@ -34,6 +34,7 @@
 		1125 /* BlindBoxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1026 /* BlindBoxView.swift */; };
 		1126 /* StickerPackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1027 /* StickerPackView.swift */; };
 		1127 /* WidgetDataSharing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1028 /* WidgetDataSharing.swift */; };
+		1128 /* FiguMePersistenceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1029 /* FiguMePersistenceManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -66,6 +67,7 @@
 		1026 /* BlindBoxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlindBoxView.swift; sourceTree = "<group>"; };
 		1027 /* StickerPackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickerPackView.swift; sourceTree = "<group>"; };
 		1028 /* WidgetDataSharing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDataSharing.swift; sourceTree = "<group>"; };
+		1029 /* FiguMePersistenceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiguMePersistenceManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -156,6 +158,7 @@
 				1007 /* ParticleEmitter.swift */,
 				1025 /* CameraPickerView.swift */,
 				1028 /* WidgetDataSharing.swift */,
+				1029 /* FiguMePersistenceManager.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -265,6 +268,7 @@
 				1125 /* BlindBoxView.swift in Sources */,
 				1126 /* StickerPackView.swift in Sources */,
 				1127 /* WidgetDataSharing.swift in Sources */,
+				1128 /* FiguMePersistenceManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
